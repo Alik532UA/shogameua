@@ -299,10 +299,10 @@ button.btn:active {
 	image-rendering: pixelated;
 }
 
-/* Вузьке вікно: менший QR, щоб друга частина сторінки не заходила під футер. */
-@media (max-width: 30rem) {
-	.jar-qr img {
-		width: clamp(7rem, 16vh, 8.5rem);
+/* Вузьке вікно: другій колонці немає місця, досить кнопки. */
+@media (max-width: 40rem) {
+	.jar-qr {
+		display: none;
 	}
 }
 
@@ -310,6 +310,56 @@ button.btn:active {
 @media (hover: none) and (pointer: coarse) {
 	.jar-qr {
 		display: none;
+	}
+}
+
+/* ── «Підтримати»: ліворуч текст і кнопки, праворуч окремо QR ── */
+
+.support-main {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: inherit;
+	width: 100%;
+	min-width: 0;
+	min-height: 0;
+}
+
+/* Дві колонки лише там, де QR видно; інакше все лишається по центру. */
+@media (min-width: 40rem) {
+	@media not all and (hover: none) and (pointer: coarse) {
+		.view.support:has(.jar-qr) {
+			flex-direction: row;
+			gap: clamp(1.5rem, 5vw, 4.5rem);
+		}
+
+		.support:has(.jar-qr) .support-main {
+			flex: 0 1 34rem;
+			align-items: flex-start;
+			gap: clamp(0.5rem, 2vh, 1.4rem);
+			text-align: left;
+		}
+
+		.support:has(.jar-qr) :is(.pager, .block) {
+			align-items: flex-start;
+		}
+
+		.support:has(.jar-qr) :is(.screens, .actions) {
+			justify-content: flex-start;
+		}
+
+		.support .jar-qr {
+			flex: none;
+			/* Картка завширшки з QR: довгий підпис переноситься, а не розпирає її. */
+			width: min-content;
+			max-width: none;
+			font-size: 0.9rem;
+		}
+
+		.support .jar-qr img {
+			width: clamp(9rem, 36vh, 15rem);
+			max-width: 30vw;
+		}
 	}
 }
 

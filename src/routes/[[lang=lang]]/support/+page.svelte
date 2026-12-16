@@ -40,43 +40,45 @@
 	route="/[[lang=lang]]/support"
 />
 
-<section class="view">
-	<h1>{t.support.title}</h1>
-	<Pager count={2} previous={t.pager.previous} next={t.pager.next} stackWhenTall>
-		{#snippet screen(index)}
-			<div class="block">
-				{#if index === 0}
-					<p class="lead">{t.support.text}</p>
-					<div class="actions">
-						<ActionLink url={links.jar} soon={t.soon} variant="primary" testid="support-jar">
-							<IconHeart size={22} aria-hidden="true" />
-							{t.support.jar}
-						</ActionLink>
-						<!-- «Базу» показуємо лише коли вона є: «скоро» відкладає донат на потім. -->
-						{#if links.baza}
-							<ActionLink url={links.baza} soon={t.soon} testid="support-baza">
-								<IconCalendarRepeat size={22} aria-hidden="true" />
-								{t.support.baza}
+<section class="view support">
+	<div class="support-main">
+		<h1>{t.support.title}</h1>
+		<Pager count={2} previous={t.pager.previous} next={t.pager.next} stackWhenTall>
+			{#snippet screen(index)}
+				<div class="block">
+					{#if index === 0}
+						<p class="lead">{t.support.text}</p>
+						<div class="actions">
+							<ActionLink url={links.jar} soon={t.soon} variant="primary" testid="support-jar">
+								<IconHeart size={22} aria-hidden="true" />
+								{t.support.jar}
 							</ActionLink>
-						{/if}
-						{#if links.jar}
-							<figure class="jar-qr patch" data-testid="support-qr">
-								<img src={asset('img/jar-qr.png')} alt={t.support.qrAlt} width="444" height="444" />
-								<figcaption>{t.support.qr}</figcaption>
-							</figure>
-						{/if}
-					</div>
-				{:else}
-					<p class="note">{t.support.shareText}</p>
-					<div class="actions">
-						<button type="button" class="btn patch" onclick={share} data-testid="support-share">
-							<IconShare size={22} aria-hidden="true" />
-							{t.support.share}
-						</button>
-						<span role="status">{copied ? t.support.copied : ''}</span>
-					</div>
-				{/if}
-			</div>
-		{/snippet}
-	</Pager>
+							<!-- «Базу» показуємо лише коли вона є: «скоро» відкладає донат на потім. -->
+							{#if links.baza}
+								<ActionLink url={links.baza} soon={t.soon} testid="support-baza">
+									<IconCalendarRepeat size={22} aria-hidden="true" />
+									{t.support.baza}
+								</ActionLink>
+							{/if}
+						</div>
+					{:else}
+						<p class="note">{t.support.shareText}</p>
+						<div class="actions">
+							<button type="button" class="btn patch" onclick={share} data-testid="support-share">
+								<IconShare size={22} aria-hidden="true" />
+								{t.support.share}
+							</button>
+							<span role="status">{copied ? t.support.copied : ''}</span>
+						</div>
+					{/if}
+				</div>
+			{/snippet}
+		</Pager>
+	</div>
+	{#if links.jar}
+		<figure class="jar-qr patch" data-testid="support-qr">
+			<img src={asset('img/jar-qr.png')} alt={t.support.qrAlt} width="444" height="444" />
+			<figcaption>{t.support.qr}</figcaption>
+		</figure>
+	{/if}
 </section>
