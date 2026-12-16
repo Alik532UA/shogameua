@@ -17,8 +17,8 @@ export type SocialId =
 /** Нік проєкту всюди: shogameua. Адресу вписати після реєстрації сторінки. */
 export const socials: { id: SocialId; label: string; url: string }[] = [
 	{ id: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@shogameua' },
-	{ id: 'tiktok', label: 'TikTok', url: '' },
-	{ id: 'instagram', label: 'Instagram', url: '' },
+	{ id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@shogameua' },
+	{ id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/shogameua/' },
 	{ id: 'telegram', label: 'Telegram', url: '' },
 	{ id: 'facebook', label: 'Facebook', url: '' },
 	{ id: 'x', label: 'X', url: '' },
