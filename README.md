@@ -1,5 +1,7 @@
 # Сайт гри «ШО»
 
+Живий сайт: <https://alik532ua.github.io/shogameua/>
+
 SvelteKit 3 і `adapter-static`, українська (`/`) та англійська (`/en`), хостинг на GitHub Pages.
 
 ```powershell
