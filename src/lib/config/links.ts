@@ -6,7 +6,7 @@ export const links = {
 	/** Сторінка гри на itch.io. */
 	play: '',
 	/** Банка monobank: разова підтримка. */
-	jar: '',
+	jar: 'https://send.monobank.ua/jar/AfVcLzvoN3',
 	/** «База» monobank: щомісячна підписка. */
 	baza: ''
 };
@@ -19,7 +19,7 @@ export const socials: { id: SocialId; label: string; url: string }[] = [
 	{ id: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@shogameua' },
 	{ id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@shogameua' },
 	{ id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/shogameua/' },
-	{ id: 'telegram', label: 'Telegram', url: '' },
+	{ id: 'telegram', label: 'Telegram', url: 'https://t.me/shogameua' },
 	{
 		id: 'facebook',
 		label: 'Facebook',
