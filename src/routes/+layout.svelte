@@ -6,6 +6,7 @@
 	import '../app.css';
 	import { languageOf } from '#lib/i18n/index.ts';
 	import KnitBackground from '#lib/components/KnitBackground.svelte';
+	import ThreadCursor from '#lib/components/ThreadCursor.svelte';
 	import Tabs from '#lib/components/Tabs.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 
@@ -20,7 +21,9 @@
 <KnitBackground />
 <div
 	class="shell"
-	style="--knit-cream: url({asset('img/knit-cream.svg')}); --knit-gold: url({asset(
+	style="--needle: url({asset('img/cursor/needle.svg')}); --hook: url({asset(
+		'img/cursor/hook.svg'
+	)}); --knit-cream: url({asset('img/knit-cream.svg')}); --knit-gold: url({asset(
 		'img/knit-gold.svg'
 	)})"
 >
@@ -30,3 +33,4 @@
 	</main>
 	<Footer />
 </div>
+<ThreadCursor />

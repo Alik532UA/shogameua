@@ -81,6 +81,29 @@ a {
 	height: 100dvh;
 }
 
+/* Курсор — голка; над тим, що натискається, — гачок. */
+.shell {
+	cursor:
+		var(--needle) 2 2,
+		auto;
+}
+
+.shell a,
+.shell button {
+	cursor:
+		var(--hook) 3 4,
+		pointer;
+}
+
+.thread {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
 main {
 	display: flex;
 	min-height: 0;
@@ -142,7 +165,6 @@ main {
 	font: inherit;
 	font-weight: 900;
 	text-decoration: none;
-	cursor: pointer;
 	transition:
 		translate 120ms,
 		rotate 120ms;
@@ -157,10 +179,6 @@ button.btn:hover {
 a.btn:active,
 button.btn:active {
 	translate: 0 2px;
-}
-
-.btn.pending {
-	cursor: default;
 }
 
 .btn small {
@@ -356,7 +374,7 @@ figcaption {
 	flex-direction: column;
 	align-items: center;
 	gap: 0.4rem;
-	padding: 1.5rem 0.75rem 0.5rem;
+	padding: 1.5rem 0.75rem 0.75rem;
 	text-align: center;
 	text-shadow: var(--shadow);
 }
@@ -365,10 +383,6 @@ figcaption {
 	display: flex;
 	justify-content: center;
 	gap: 0.7rem;
-}
-
-.footer p {
-	font-size: 0.72rem;
 }
 
 .block {
@@ -497,10 +511,6 @@ figcaption {
 
 	.footer {
 		padding-top: 1rem;
-	}
-
-	.footer p {
-		display: none;
 	}
 
 	.socials .btn.round {

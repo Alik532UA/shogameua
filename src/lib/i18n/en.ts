@@ -10,9 +10,7 @@ export const en: Dictionary = {
 	switchLanguage: { label: 'UA', aria: 'Переключити на українську' },
 	soon: 'soon',
 	home: {
-		lead: 'An open Odesa knitted from yarn: run, drive, talk to people. Made by a solo developer.',
-		play: 'Play',
-		note: 'For computers with a keyboard for now.'
+		play: 'Play'
 	},
 	shots: {
 		title: 'Screenshots',
@@ -60,8 +58,6 @@ export const en: Dictionary = {
 		}
 	},
 	footer: {
-		rights: 'All rights reserved.',
-		map: 'Map data ©',
 		follow: 'Follow the project'
 	},
 	notFound: { title: 'Page not found', home: 'Back to home' }

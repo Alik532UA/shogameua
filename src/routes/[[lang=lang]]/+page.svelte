@@ -22,6 +22,4 @@
 			{t.home.play}
 		</ActionLink>
 	</div>
-	<p class="lead">{t.home.lead}</p>
-	<p class="note">{t.home.note}</p>
 </section>

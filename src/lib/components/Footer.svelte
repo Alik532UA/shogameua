@@ -40,11 +40,4 @@
 			</li>
 		{/each}
 	</ul>
-	<p>
-		© 2026 {t.siteName}. {t.footer.rights}
-		{t.footer.map}
-		<a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">
-			OpenStreetMap contributors
-		</a>.
-	</p>
 </footer>

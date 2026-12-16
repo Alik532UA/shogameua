@@ -8,9 +8,7 @@ export const uk = {
 	switchLanguage: { label: 'EN', aria: 'Switch to English' },
 	soon: 'скоро',
 	home: {
-		lead: 'Відкрита Одеса з ниток: бігайте, їздьте, розмовляйте з людьми. Роблю сам.',
-		play: 'Грати',
-		note: 'Поки що для комп’ютера з клавіатурою.'
+		play: 'Грати'
 	},
 	shots: {
 		title: 'Кадри з гри',
@@ -58,8 +56,6 @@ export const uk = {
 		}
 	},
 	footer: {
-		rights: 'Усі права захищені.',
-		map: 'Дані карти ©',
 		follow: 'Ми в соцмережах'
 	},
 	notFound: { title: 'Такої сторінки немає', home: 'На головну' }
