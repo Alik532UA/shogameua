@@ -6,8 +6,8 @@
 	const t = $derived(dictionary(languageOf(page.params.lang)));
 </script>
 
-<section class="section">
+<section class="view">
 	<h1>{page.status}</h1>
 	<p>{t.notFound.title}</p>
-	<p><a class="btn primary" href={resolve('/[[lang=lang]]', {})}>{t.notFound.home}</a></p>
+	<p><a class="btn patch gold" href={resolve('/[[lang=lang]]', {})}>{t.notFound.home}</a></p>
 </section>

@@ -2,12 +2,13 @@
 	import { page } from '$app/state';
 	import { asset, resolve } from '$app/paths';
 	import { langParam, type Language } from '#lib/i18n/index.ts';
+	import type { PageRoute } from '#lib/config/pages.ts';
 
 	interface Props {
 		title: string;
 		description: string;
 		lang: Language;
-		route: '/[[lang=lang]]' | '/[[lang=lang]]/plans';
+		route: PageRoute;
 	}
 
 	let { title, description, lang, route }: Props = $props();

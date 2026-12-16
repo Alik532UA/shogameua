@@ -2,51 +2,25 @@ import type { Dictionary } from './uk';
 
 export const en: Dictionary = {
 	siteName: 'SHO',
-	title: 'SHO: a knitted Odesa. An open-world game',
+	title: 'SHO: an open-world game set in Odesa',
 	description:
 		'An indie open-world game where all of Odesa, Ukraine, is knitted from yarn. Four seasons, talking passers-by, water fights instead of weapons.',
-	nav: { play: 'Play', support: 'Support', plans: 'Roadmap', contact: 'Contact' },
+	nav: { game: 'Game', shots: 'Shots', plans: 'Roadmap', support: 'Support', contact: 'Contact' },
+	pager: { previous: 'Previous', next: 'Next' },
 	switchLanguage: { label: 'UA', aria: 'Переключити на українську' },
 	soon: 'soon',
-	hero: {
-		title: 'Odesa made of yarn',
-		lead: 'An open city where you can run, drive and talk to people. Built by a solo developer.',
+	home: {
+		lead: 'An open Odesa knitted from yarn: run, drive, talk to people. Made by a solo developer.',
 		play: 'Play',
-		support: 'Support',
-		note: 'For computers with a keyboard for now. Phone controls are on the roadmap.'
+		note: 'For computers with a keyboard for now.'
 	},
-	features: {
-		title: 'What is in the game',
-		items: [
-			{
-				title: 'A real Odesa',
-				text: 'Over 11,000 buildings based on OpenStreetMap data, with current street names.'
-			},
-			{
-				title: 'Four seasons',
-				text: 'Spring, summer, autumn and winter, with rain, snow and hail.'
-			},
-			{
-				title: 'People to talk to',
-				text: 'Start a conversation and get an errand. Voices are in Ukrainian.'
-			},
-			{
-				title: 'No weapons',
-				text: 'Water fights, and dryness instead of health: got soaked, go warm up.'
-			},
-			{
-				title: 'Traffic',
-				text: 'Cars, marshrutka minibuses, scooters, trams, and drivers who give way to ambulances.'
-			},
-			{ title: 'Build it yourself', text: 'A built-in editor lets you rebuild any house.' }
-		]
-	},
-	gallery: {
+	shots: {
 		title: 'Screenshots',
-		alts: {
-			opera: 'The Opera House in the game',
-			stairs: 'The Potemkin Stairs in the game',
-			aerial: 'City blocks of the centre from above'
+		items: {
+			street: 'Over 11,000 buildings from OpenStreetMap data, with current street names.',
+			opera: 'The Opera House. Marshrutka minibuses and passers-by you can talk to.',
+			stairs: 'The Potemkin Stairs. Spring, summer, autumn and winter, rain and snow.',
+			aerial: 'The whole centre is open, and you can rebuild houses in the editor.'
 		}
 	},
 	support: {

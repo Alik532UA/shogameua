@@ -1,18 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import IconCircleCheck from '@tabler/icons-svelte/icons/circle-check';
-	import IconRocket from '@tabler/icons-svelte/icons/rocket';
-	import IconTool from '@tabler/icons-svelte/icons/tool';
 	import { dictionary, languageOf } from '#lib/i18n/index.ts';
+	import Pager from '#lib/components/Pager.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 
 	const lang = $derived(languageOf(page.params.lang));
 	const t = $derived(dictionary(lang));
-	const columns = $derived([
-		{ id: 'done', icon: IconCircleCheck, ...t.plans.done },
-		{ id: 'doing', icon: IconTool, ...t.plans.doing },
-		{ id: 'planned', icon: IconRocket, ...t.plans.planned }
-	]);
+	const columns = $derived([t.plans.done, t.plans.doing, t.plans.planned]);
 </script>
 
 <Seo
@@ -22,20 +16,19 @@
 	route="/[[lang=lang]]/plans"
 />
 
-<section class="section">
+<section class="view">
 	<h1>{t.plans.title}</h1>
-	<p class="lead">{t.plans.lead}</p>
-	<div class="grid columns">
-		{#each columns as column (column.id)}
-			{@const Icon = column.icon}
-			<section class="card" data-testid="plans-{column.id}">
-				<h2><Icon size={26} aria-hidden="true" /> {column.title}</h2>
+	<Pager count={columns.length} previous={t.pager.previous} next={t.pager.next} spreadOnWide>
+		{#snippet screen(index)}
+			{@const column = columns[index]}
+			{#if column}
+				<h2 class="patch label" class:gold={index === 1}>{column.title}</h2>
 				<ul class="list">
 					{#each column.items as item (item)}
 						<li>{item}</li>
 					{/each}
 				</ul>
-			</section>
-		{/each}
-	</div>
+			{/if}
+		{/snippet}
+	</Pager>
 </section>

@@ -40,7 +40,16 @@ export default defineConfig({
 					'form-action': ['none']
 				}
 			},
-			prerender: { entries: ['*', '/', '/en', '/plans', '/en/plans'] }
+			prerender: {
+				entries: [
+					'*',
+					...['', '/en'].flatMap((lang) =>
+						['', '/shots', '/plans', '/support', '/contact'].map(
+							(page) => (lang + page || '/') as `/${string}`
+						)
+					)
+				]
+			}
 		})
 	]
 });

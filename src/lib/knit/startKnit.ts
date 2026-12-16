@@ -1,0 +1,143 @@
+import { fragmentShader, vertexShader } from './shader';
+
+const RIPPLE_SEC = 1.4;
+
+function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
+	const shader = gl.createShader(type);
+	if (!shader) return null;
+	gl.shaderSource(shader, source);
+	gl.compileShader(shader);
+	if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+	console.warn(gl.getShaderInfoLog(shader));
+	return null;
+}
+
+function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
+	const program = gl.createProgram();
+	const vertex = compile(gl, gl.VERTEX_SHADER, vertexShader);
+	const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentShader);
+	if (!program || !vertex || !fragment) return null;
+	gl.attachShader(program, vertex);
+	gl.attachShader(program, fragment);
+	gl.linkProgram(program);
+	return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+}
+
+/**
+ * Малює тканину на canvas і стежить за курсором. Кадри йдуть лише поки щось рухається.
+ * Повертає функцію, що все зупиняє. Без WebGL лишається звичайний колір фону.
+ */
+export function startKnit(canvas: HTMLCanvasElement, footerHeight: () => number): () => void {
+	const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+	if (!gl) return () => {};
+	const program = createProgram(gl);
+	if (!program) return () => {};
+	gl.useProgram(program);
+
+	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+	const position = gl.getAttribLocation(program, 'a_position');
+	gl.enableVertexAttribArray(position);
+	gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+	const uniform = (name: string) => gl.getUniformLocation(program, name);
+	const uniforms = {
+		res: uniform('u_res'),
+		dpr: uniform('u_dpr'),
+		mouse: uniform('u_mouse'),
+		drag: uniform('u_drag'),
+		press: uniform('u_press'),
+		ripple: uniform('u_ripple'),
+		footer: uniform('u_footer')
+	};
+
+	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const pointer = { x: -999, y: -999, over: false };
+	const follow = { x: -999, y: -999, press: 0 };
+	const ripple = { x: 0, y: 0, start: -1 };
+	let dpr = 1;
+	let frame = 0;
+
+	function draw(now: number): void {
+		frame = 0;
+		if (!gl) return;
+		follow.x += (pointer.x - follow.x) * 0.16;
+		follow.y += (pointer.y - follow.y) * 0.16;
+		follow.press += ((pointer.over ? 1 : 0) - follow.press) * 0.1;
+		const dragX = Math.max(-40, Math.min(40, pointer.x - follow.x));
+		const dragY = Math.max(-40, Math.min(40, pointer.y - follow.y));
+		const age = ripple.start < 0 ? -1 : (now - ripple.start) / 1000;
+		if (age > RIPPLE_SEC) ripple.start = -1;
+
+		gl.uniform2f(uniforms.res, window.innerWidth, window.innerHeight);
+		gl.uniform1f(uniforms.dpr, dpr);
+		gl.uniform2f(uniforms.mouse, follow.x, follow.y);
+		gl.uniform2f(uniforms.drag, dragX, dragY);
+		gl.uniform1f(uniforms.press, follow.press);
+		gl.uniform3f(uniforms.ripple, ripple.x, ripple.y, ripple.start < 0 ? -1 : age);
+		gl.uniform1f(uniforms.footer, footerHeight());
+		gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+		const moving =
+			Math.abs(pointer.x - follow.x) > 0.3 ||
+			Math.abs(pointer.y - follow.y) > 0.3 ||
+			Math.abs((pointer.over ? 1 : 0) - follow.press) > 0.01 ||
+			ripple.start >= 0;
+		if (moving) schedule();
+	}
+
+	function schedule(): void {
+		if (!frame) frame = requestAnimationFrame(draw);
+	}
+
+	function resize(): void {
+		if (!gl) return;
+		dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+		canvas.width = Math.round(window.innerWidth * dpr);
+		canvas.height = Math.round(window.innerHeight * dpr);
+		gl.viewport(0, 0, canvas.width, canvas.height);
+		schedule();
+	}
+
+	function move(event: PointerEvent): void {
+		pointer.x = event.clientX;
+		pointer.y = window.innerHeight - event.clientY;
+		if (!pointer.over) {
+			follow.x = pointer.x;
+			follow.y = pointer.y;
+		}
+		pointer.over = true;
+		schedule();
+	}
+
+	function press(event: PointerEvent): void {
+		move(event);
+		ripple.x = pointer.x;
+		ripple.y = pointer.y;
+		ripple.start = performance.now();
+	}
+
+	function leave(event: PointerEvent): void {
+		// Дотик не «висить» над тканиною, як миша: відпустили палець — тканина випросталась.
+		if (event.type === 'pointerup' && event.pointerType === 'mouse') return;
+		pointer.over = false;
+		schedule();
+	}
+
+	const controller = new AbortController();
+	const { signal } = controller;
+	window.addEventListener('resize', resize, { signal });
+	if (!still) {
+		window.addEventListener('pointermove', move, { signal });
+		window.addEventListener('pointerdown', press, { signal });
+		window.addEventListener('pointerup', leave, { signal });
+		window.addEventListener('pointercancel', leave, { signal });
+		document.documentElement.addEventListener('pointerleave', leave, { signal });
+	}
+	resize();
+
+	return () => {
+		controller.abort();
+		cancelAnimationFrame(frame);
+	};
+}

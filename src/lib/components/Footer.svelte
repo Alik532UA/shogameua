@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { asset } from '$app/paths';
 	import IconBrandFacebook from '@tabler/icons-svelte/icons/brand-facebook';
 	import IconBrandInstagram from '@tabler/icons-svelte/icons/brand-instagram';
 	import IconBrandReddit from '@tabler/icons-svelte/icons/brand-reddit';
@@ -24,15 +23,19 @@
 	};
 </script>
 
-<footer class="footer" style="--wave-image: url({asset('img/wave.png')})">
-	<h2>{t.footer.follow}</h2>
-	<ul class="socials">
+<footer class="footer">
+	<ul class="socials" aria-label={t.footer.follow}>
 		{#each socials as social (social.id)}
 			{@const Icon = icons[social.id]}
 			<li>
-				<ActionLink url={social.url} soon={t.soon} variant="chip" testid="social-{social.id}">
-					<Icon size={20} aria-hidden="true" />
-					{social.label}
+				<ActionLink
+					url={social.url}
+					soon={t.soon}
+					label={social.label}
+					variant="round"
+					testid="social-{social.id}"
+				>
+					<Icon size={22} aria-hidden="true" />
 				</ActionLink>
 			</li>
 		{/each}

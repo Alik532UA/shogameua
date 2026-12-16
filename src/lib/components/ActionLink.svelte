@@ -5,20 +5,26 @@
 		/** Зовнішня адреса; порожня — кнопка неактивна з позначкою «скоро». */
 		url: string;
 		soon: string;
-		variant?: 'primary' | 'secondary' | 'chip';
+		/** Назва для читача екрана й підказки, коли в кнопці лише значок. */
+		label?: string;
+		variant?: 'primary' | 'secondary' | 'round';
 		testid: string;
 		children: Snippet;
 	}
 
-	let { url, soon, variant = 'secondary', testid, children }: Props = $props();
+	let { url, soon, label, variant = 'secondary', testid, children }: Props = $props();
+
+	const classes = $derived(`btn patch ${variant === 'primary' ? 'gold' : ''} ${variant}`);
 </script>
 
 {#if url}
 	<!-- Усі зовнішні посилання сайту проходять тут, тому виняток для resolve() один. -->
 	<!-- eslint-disable svelte/no-navigation-without-resolve -->
 	<a
-		class="btn {variant}"
+		class={classes}
 		href={url}
+		title={label}
+		aria-label={label}
 		target="_blank"
 		rel="noopener noreferrer"
 		data-testid={testid}
@@ -27,8 +33,16 @@
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
-	<span class="btn {variant} pending" aria-disabled="true" data-testid={testid}>
+	<span
+		class="{classes} pending"
+		title={label ? `${label}: ${soon}` : undefined}
+		data-testid={testid}
+	>
 		{@render children()}
-		<small>{soon}</small>
+		{#if label}
+			<span class="visually-hidden">{label}, {soon}</span>
+		{:else}
+			<small>{soon}</small>
+		{/if}
 	</span>
 {/if}

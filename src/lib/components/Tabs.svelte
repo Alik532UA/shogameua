@@ -1,0 +1,44 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import IconDeviceGamepad2 from '@tabler/icons-svelte/icons/device-gamepad-2';
+	import IconHeart from '@tabler/icons-svelte/icons/heart';
+	import IconMessages from '@tabler/icons-svelte/icons/messages';
+	import IconPhoto from '@tabler/icons-svelte/icons/photo';
+	import IconRoute from '@tabler/icons-svelte/icons/route';
+	import { pages } from '#lib/config/pages.ts';
+	import { dictionary, langParam, languageOf } from '#lib/i18n/index.ts';
+
+	const lang = $derived(languageOf(page.params.lang));
+	const t = $derived(dictionary(lang));
+	const icons = {
+		game: IconDeviceGamepad2,
+		shots: IconPhoto,
+		plans: IconRoute,
+		support: IconHeart,
+		contact: IconMessages
+	};
+	const current = $derived(pages.find((item) => item.route === page.route.id) ?? pages[0]);
+	const other = $derived(resolve(current.route, { lang: langParam(lang === 'uk' ? 'en' : 'uk') }));
+</script>
+
+<header class="tabs">
+	<nav>
+		{#each pages as item (item.id)}
+			{@const Icon = icons[item.id]}
+			<a
+				class="tab patch"
+				class:gold={page.route.id === item.route}
+				href={resolve(item.route, { lang: langParam(lang) })}
+				aria-current={page.route.id === item.route ? 'page' : undefined}
+				data-testid="tab-{item.id}"
+			>
+				<Icon size={22} aria-hidden="true" />
+				<span>{t.nav[item.id]}</span>
+			</a>
+		{/each}
+	</nav>
+	<a class="language patch" href={other} aria-label={t.switchLanguage.aria} data-testid="language">
+		{t.switchLanguage.label}
+	</a>
+</header>

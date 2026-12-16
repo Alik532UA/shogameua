@@ -1,10 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
+	import { asset } from '$app/paths';
 	import '@fontsource-variable/nunito';
 	import '../app.css';
 	import { languageOf } from '#lib/i18n/index.ts';
-	import Header from '#lib/components/Header.svelte';
+	import KnitBackground from '#lib/components/KnitBackground.svelte';
+	import Tabs from '#lib/components/Tabs.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 
 	let { children }: { children?: Snippet } = $props();
@@ -15,8 +17,16 @@
 	});
 </script>
 
-<Header />
-<main>
-	{@render children?.()}
-</main>
-<Footer />
+<KnitBackground />
+<div
+	class="shell"
+	style="--knit-cream: url({asset('img/knit-cream.svg')}); --knit-gold: url({asset(
+		'img/knit-gold.svg'
+	)})"
+>
+	<Tabs />
+	<main>
+		{@render children?.()}
+	</main>
+	<Footer />
+</div>
