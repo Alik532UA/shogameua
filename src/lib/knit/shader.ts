@@ -1,3 +1,5 @@
+import { DENTS } from './dents';
+
 export const vertexShader = `
 attribute vec2 a_position;
 void main() {
@@ -19,12 +21,14 @@ uniform vec2 u_mouse;
 uniform vec2 u_drag;
 uniform float u_hover;
 /* Вм'ятини: xy — місце, z — глибина, w — зерно складок. */
-uniform vec4 u_dents[4];
-uniform vec2 u_pulls[4];
+uniform vec4 u_dents[${DENTS}];
+uniform vec2 u_pulls[${DENTS}];
 uniform float u_footer;
 
 const float CW = 17.0;
 const float CH = 14.0;
+/* Розмір опуклості під курсором. */
+const float HOVER = 60.0;
 const float DENT = 58.0;
 const float GRIP = 110.0;
 const float MAX_PULL = 60.0;
@@ -76,8 +80,9 @@ vec3 shade(vec3 base, vec4 s, vec2 tilt) {
 
 /* Натиск пальцем: вм'ятина, петлі стягуються до неї, а навколо йдуть складки. */
 void press(vec2 px, vec4 state, vec2 pull, inout vec2 offset, inout vec2 tilt,
-	inout float shadow, inout float crease) {
-	float depth = state.z;
+	inout float weight, inout float dark, inout float crease) {
+	if (distance(px, state.xy) > 360.0) return;
+	float depth = state.z * (1.0 - smoothstep(280.0, 360.0, distance(px, state.xy)));
 	vec2 seed = vec2(state.w, state.w * 2.7 + 1.3);
 	vec2 d = px - state.xy;
 	float dist = length(d);
@@ -119,28 +124,35 @@ void press(vec2 px, vec4 state, vec2 pull, inout vec2 offset, inout vec2 tilt,
 		+ around * cos(phase) * strength * reach * 0.75
 		+ around * dot(rays, ray) * tension * 1.2
 		+ along * shift * bunch * 0.085;
-	shadow *= 1.0 - 0.34 * depth * exp(-near * 2.6);
+	weight += depth * exp(-near * 0.3);
+	dark += depth * exp(-near * 2.6);
 }
 
 void main() {
 	vec2 px = gl_FragCoord.xy / u_dpr;
 
-	/* Курсор піднімає тканину й тягне її за собою. */
+	/* Курсор ледь піднімає тканину й тягне її за собою. */
 	vec2 m = px - u_mouse;
 	float away = length(m);
-	float lift = exp(-away * away / 14400.0) * u_hover;
-	vec2 offset = -m * 0.36 * lift - u_drag * exp(-away * away / 16900.0) * 0.55;
+	float lift = exp(-away * away / (HOVER * HOVER)) * u_hover;
 
+	vec2 dentOffset = vec2(0.0);
 	vec2 dentTilt = vec2(0.0);
-	float shadow = 1.0;
+	float weight = 0.0;
+	float dark = 0.0;
 	float crease = 0.0;
-	for (int i = 0; i < 4; i++) {
+	for (int i = 0; i < ${DENTS}; i++) {
 		if (u_dents[i].z > 0.001) {
-			press(px, u_dents[i], u_pulls[i], offset, dentTilt, shadow, crease);
+			press(px, u_dents[i], u_pulls[i], dentOffset, dentTilt, weight, dark, crease);
 		}
 	}
-	vec2 q = px + offset;
-	vec2 tilt = m / 120.0 * lift * 1.8 + dentTilt;
+	/* Сліди в одному місці не складаються: інакше тканина вивертається. */
+	dentOffset /= max(weight, 1.0);
+	dentTilt /= max(weight, 1.0);
+
+	vec2 q = px + dentOffset - m * 0.12 * lift
+		- u_drag * exp(-away * away / (HOVER * HOVER * 1.17)) * 0.18;
+	vec2 tilt = m / HOVER * lift * 0.6 + dentTilt;
 
 	float zigzag = abs(fract(q.x / 38.0) * 2.0 - 1.0);
 	float crest = u_footer + 4.0 + 11.0 * smoothstep(0.0, 1.0, zigzag);
@@ -164,10 +176,10 @@ void main() {
 	vec2 c = (px - u_res * vec2(0.5, 0.52)) / (u_res * vec2(0.40, 0.34));
 	color *= 1.0 - 0.16 * exp(-dot(c, c));
 	color *= 1.0 - 0.22 * smoothstep(0.55, 1.05, length((px - u_res * 0.5) / u_res) * 1.5);
-	color *= 1.0 + 0.24 * exp(-away * away / 32400.0) * u_hover;
+	color *= 1.0 + 0.08 * exp(-away * away / (HOVER * HOVER * 2.25)) * u_hover;
 	/* Світло по формі вм'ятини: ближня до лампи стінка в тіні, дальня освітлена. */
 	float lambert = dot(normalize(vec3(dentTilt, 1.0)), normalize(LIGHT)) / normalize(LIGHT).z;
-	color *= clamp(1.0 + (lambert - 1.0) * 0.5, 0.6, 1.3) * shadow;
+	color *= clamp(1.0 + (lambert - 1.0) * 0.5, 0.6, 1.3) * (1.0 - 0.34 * min(dark, 1.0));
 	color *= 1.0 - 0.3 * min(crease, 1.4);
 	color *= 0.93 + 0.14 * hash(floor(q * 1.6));
 
