@@ -20,8 +20,12 @@ export const socials: { id: SocialId; label: string; url: string }[] = [
 	{ id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@shogameua' },
 	{ id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/shogameua/' },
 	{ id: 'telegram', label: 'Telegram', url: '' },
-	{ id: 'facebook', label: 'Facebook', url: '' },
-	{ id: 'x', label: 'X', url: '' },
+	{
+		id: 'facebook',
+		label: 'Facebook',
+		url: 'https://www.facebook.com/profile.php?id=61597385862989'
+	},
+	{ id: 'x', label: 'X', url: 'https://x.com/shogameua' },
 	{ id: 'reddit', label: 'Reddit', url: '' }
 ];
 
