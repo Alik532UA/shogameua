@@ -26,6 +26,8 @@ export const en: Dictionary = {
 		text: 'I build SHO on my own. If the game covers my expenses, I will work on it full time, and new streets, features and phone support will arrive faster.',
 		jar: 'One-off: monobank jar',
 		baza: 'Monthly: monobank Baza',
+		qr: 'Or scan with your phone',
+		qrAlt: 'QR code for the monobank jar',
 		shareText: 'Or just send it to one friend: they may be the one who helps the game.',
 		share: 'Share',
 		copied: 'Link copied'

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import IconCalendarRepeat from '@tabler/icons-svelte/icons/calendar-repeat';
 	import IconHeart from '@tabler/icons-svelte/icons/heart';
 	import IconShare from '@tabler/icons-svelte/icons/share';
@@ -52,10 +52,19 @@
 							<IconHeart size={22} aria-hidden="true" />
 							{t.support.jar}
 						</ActionLink>
-						<ActionLink url={links.baza} soon={t.soon} testid="support-baza">
-							<IconCalendarRepeat size={22} aria-hidden="true" />
-							{t.support.baza}
-						</ActionLink>
+						<!-- «Базу» показуємо лише коли вона є: «скоро» відкладає донат на потім. -->
+						{#if links.baza}
+							<ActionLink url={links.baza} soon={t.soon} testid="support-baza">
+								<IconCalendarRepeat size={22} aria-hidden="true" />
+								{t.support.baza}
+							</ActionLink>
+						{/if}
+						{#if links.jar}
+							<figure class="jar-qr patch" data-testid="support-qr">
+								<img src={asset('img/jar-qr.png')} alt={t.support.qrAlt} width="444" height="444" />
+								<figcaption>{t.support.qr}</figcaption>
+							</figure>
+						{/if}
 					</div>
 				{:else}
 					<p class="note">{t.support.shareText}</p>
