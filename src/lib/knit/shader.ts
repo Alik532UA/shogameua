@@ -15,10 +15,12 @@ precision highp float;
 
 uniform vec2 u_res;
 uniform float u_dpr;
-uniform vec2 u_dent;
-uniform float u_depth;
-uniform vec2 u_seed;
-uniform vec2 u_pull;
+uniform vec2 u_mouse;
+uniform vec2 u_drag;
+uniform float u_hover;
+/* Вм'ятини: xy — місце, z — глибина, w — зерно складок. */
+uniform vec4 u_dents[4];
+uniform vec2 u_pulls[4];
 uniform float u_footer;
 
 const float CW = 17.0;
@@ -72,53 +74,73 @@ vec3 shade(vec3 base, vec4 s, vec2 tilt) {
 	return mix(base * 0.34, lit, smoothstep(0.0, 0.4, s.x));
 }
 
-void main() {
-	vec2 px = gl_FragCoord.xy / u_dpr;
-
-	/* Натиск пальцем: вм'ятина, петлі стягуються до неї, а навколо йдуть складки. */
-	vec2 d = px - u_dent;
+/* Натиск пальцем: вм'ятина, петлі стягуються до неї, а навколо йдуть складки. */
+void press(vec2 px, vec4 state, vec2 pull, inout vec2 offset, inout vec2 tilt,
+	inout float shadow, inout float crease) {
+	float depth = state.z;
+	vec2 seed = vec2(state.w, state.w * 2.7 + 1.3);
+	vec2 d = px - state.xy;
 	float dist = length(d);
 	vec2 dir = d / max(dist, 1.0);
 	vec2 around = vec2(-dir.y, dir.x);
 	float near = dist * dist / (DENT * DENT);
 	float bowl = exp(-near);
 
-	/* Прямі промені від пальця: одні складки глибші, інші ледь помітні. */
-	float angle = atan(d.y, d.x + 0.001) + 0.07 * sin(dist * 0.05 + u_seed.y);
-	float phase = angle * 9.0 + u_seed.x + 1.3 * sin(angle * 2.0 + u_seed.y);
-	float strength = 0.65 + 0.35 * sin(angle * 4.0 + u_seed.y);
-	float fold = sin(phase) * strength;
-	float reach = u_depth * smoothstep(8.0, 34.0, dist) * exp(-near * 0.3);
-	float crease = pow(max(-sin(phase), 0.0), 6.0) * strength * reach;
-
-	/* Проведення: палець тягне за собою прихоплену тканину, а далі ковзає по ній. */
-	float amount = clamp(length(u_pull) / MAX_PULL, 0.0, 1.0);
-	vec2 along = u_pull / max(length(u_pull), 0.001);
+	/* Палець тягне за собою прихоплену тканину, а далі ковзає по ній. */
+	float amount = clamp(length(pull) / MAX_PULL, 0.0, 1.0);
+	vec2 along = pull / max(length(pull), 0.001);
 	vec2 across = vec2(-along.y, along.x);
 	float ahead = dot(d, along);
 	float aside = dot(d, across);
 	float grip = exp(-dist * dist / (GRIP * GRIP));
-	float still = 1.0 - smoothstep(0.0, 0.5, amount);
-	reach *= still;
-	crease *= still;
+
+	/* Прямі промені від пальця: одні складки глибші, інші ледь помітні. */
+	float angle = atan(d.y, d.x + 0.001) + 0.07 * sin(dist * 0.05 + seed.y);
+	float phase = angle * 9.0 + seed.x + 1.3 * sin(angle * 2.0 + seed.y);
+	float strength = 0.65 + 0.35 * sin(angle * 4.0 + seed.y);
+	float reach = depth * smoothstep(8.0, 34.0, dist) * exp(-near * 0.3)
+		* (1.0 - smoothstep(0.0, 0.5, amount));
+	crease += pow(max(-sin(phase), 0.0), 6.0) * strength * reach;
 
 	/* Позаду пальця — кілька вузьких складок натягу, що сходяться під ним. */
 	float beta = atan(aside, 0.001 - ahead);
-	vec3 offset = (vec3(beta) - vec3(-0.52, 0.04, 0.45) - 0.03 * u_seed.x) / 0.11;
-	vec3 ray = exp(-offset * offset) * vec3(0.8, 1.0, 0.7);
-	float tension = amount * u_depth * smoothstep(12.0, 46.0, dist) * exp(-dist / 140.0);
+	vec3 rays = (vec3(beta) - vec3(-0.52, 0.04, 0.45) - 0.03 * seed.x) / 0.11;
+	vec3 ray = exp(-rays * rays) * vec3(0.8, 1.0, 0.7);
+	float tension = amount * depth * smoothstep(12.0, 46.0, dist) * exp(-dist / 140.0);
 	crease += (ray.x + ray.y + ray.z) * tension;
 
 	/* Попереду тканина трохи збирається в один валик. */
 	float shift = ahead - 46.0;
-	float bunch = exp(-shift * shift / 320.0 - aside * aside / 2700.0) * amount * u_depth;
+	float bunch = exp(-shift * shift / 320.0 - aside * aside / 2700.0) * amount * depth;
 
-	vec2 q = px + d * 0.32 * u_depth * bowl + around * fold * reach * 1.6
-		- u_pull * grip + along * bunch * 5.0;
-	vec2 tilt = -dir * (dist / DENT) * bowl * 2.2 * u_depth
+	offset += d * 0.32 * depth * bowl + around * sin(phase) * strength * reach * 1.6
+		- pull * grip * depth + along * bunch * 5.0;
+	tilt += -dir * (dist / DENT) * bowl * 2.2 * depth
 		+ around * cos(phase) * strength * reach * 0.75
-		+ around * dot(offset, ray) * tension * 1.2
+		+ around * dot(rays, ray) * tension * 1.2
 		+ along * shift * bunch * 0.085;
+	shadow *= 1.0 - 0.34 * depth * exp(-near * 2.6);
+}
+
+void main() {
+	vec2 px = gl_FragCoord.xy / u_dpr;
+
+	/* Курсор піднімає тканину й тягне її за собою. */
+	vec2 m = px - u_mouse;
+	float away = length(m);
+	float lift = exp(-away * away / 14400.0) * u_hover;
+	vec2 offset = -m * 0.36 * lift - u_drag * exp(-away * away / 16900.0) * 0.55;
+
+	vec2 dentTilt = vec2(0.0);
+	float shadow = 1.0;
+	float crease = 0.0;
+	for (int i = 0; i < 4; i++) {
+		if (u_dents[i].z > 0.001) {
+			press(px, u_dents[i], u_pulls[i], offset, dentTilt, shadow, crease);
+		}
+	}
+	vec2 q = px + offset;
+	vec2 tilt = m / 120.0 * lift * 1.8 + dentTilt;
 
 	float zigzag = abs(fract(q.x / 38.0) * 2.0 - 1.0);
 	float crest = u_footer + 4.0 + 11.0 * smoothstep(0.0, 1.0, zigzag);
@@ -142,11 +164,11 @@ void main() {
 	vec2 c = (px - u_res * vec2(0.5, 0.52)) / (u_res * vec2(0.40, 0.34));
 	color *= 1.0 - 0.16 * exp(-dot(c, c));
 	color *= 1.0 - 0.22 * smoothstep(0.55, 1.05, length((px - u_res * 0.5) / u_res) * 1.5);
+	color *= 1.0 + 0.24 * exp(-away * away / 32400.0) * u_hover;
 	/* Світло по формі вм'ятини: ближня до лампи стінка в тіні, дальня освітлена. */
-	float lambert = dot(normalize(vec3(tilt, 1.0)), normalize(LIGHT)) / normalize(LIGHT).z;
-	color *= clamp(1.0 + (lambert - 1.0) * 0.5, 0.6, 1.3);
-	color *= 1.0 - 0.34 * u_depth * exp(-near * 2.6);
-	color *= 1.0 - 0.3 * crease;
+	float lambert = dot(normalize(vec3(dentTilt, 1.0)), normalize(LIGHT)) / normalize(LIGHT).z;
+	color *= clamp(1.0 + (lambert - 1.0) * 0.5, 0.6, 1.3) * shadow;
+	color *= 1.0 - 0.3 * min(crease, 1.4);
 	color *= 0.93 + 0.14 * hash(floor(q * 1.6));
 
 	gl_FragColor = vec4(color, 1.0);
