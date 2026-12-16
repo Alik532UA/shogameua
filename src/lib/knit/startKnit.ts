@@ -1,6 +1,12 @@
 import { fragmentShader, vertexShader } from './shader';
 
-const RIPPLE_SEC = 1.4;
+/** Наведення ледь торкається тканини, натискання продавлює її. */
+const TOUCH_DEPTH = 0.2;
+const PRESS_DEPTH = 1;
+/** Навіть короткий клік має бути видно. */
+const MIN_PRESS_MS = 150;
+/** Наскільки палець тягне тканину, перш ніж зісковзнути. Те саме число, що в шейдері. */
+const MAX_PULL = 60;
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
 	const shader = gl.createShader(type);
@@ -44,45 +50,76 @@ export function startKnit(canvas: HTMLCanvasElement, footerHeight: () => number)
 	const uniforms = {
 		res: uniform('u_res'),
 		dpr: uniform('u_dpr'),
-		mouse: uniform('u_mouse'),
-		drag: uniform('u_drag'),
-		press: uniform('u_press'),
-		ripple: uniform('u_ripple'),
+		dent: uniform('u_dent'),
+		depth: uniform('u_depth'),
+		seed: uniform('u_seed'),
+		pull: uniform('u_pull'),
 		footer: uniform('u_footer')
 	};
 
 	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const pointer = { x: -999, y: -999, over: false };
-	const follow = { x: -999, y: -999, press: 0 };
-	const ripple = { x: 0, y: 0, start: -1 };
+	const pointer = { x: -999, y: -999, over: false, down: false, downAt: 0 };
+	const follow = { x: -999, y: -999 };
+	const dent = { depth: 0, speed: 0 };
+	/** Точка тканини під пальцем і те, наскільки її відтягнули. */
+	const anchor = { x: 0, y: 0 };
+	const pull = { x: 0, y: 0, vx: 0, vy: 0 };
+	const seed = { x: 0, y: 0 };
 	let dpr = 1;
 	let frame = 0;
+
+	/** Пружинить відтягнуту тканину; повертає, чи вона ще рухається. */
+	function stretch(): boolean {
+		let x = 0;
+		let y = 0;
+		if (pointer.down) {
+			x = pointer.x - anchor.x;
+			y = pointer.y - anchor.y;
+			const length = Math.hypot(x, y);
+			if (length > MAX_PULL) {
+				x *= MAX_PULL / length;
+				y *= MAX_PULL / length;
+				anchor.x = pointer.x - x;
+				anchor.y = pointer.y - y;
+			}
+		}
+		pull.vx = (pull.vx + (x - pull.x) * 0.3) * 0.55;
+		pull.vy = (pull.vy + (y - pull.y) * 0.3) * 0.55;
+		pull.x += pull.vx;
+		pull.y += pull.vy;
+		return Math.hypot(pull.vx, pull.vy) > 0.05 || Math.hypot(x - pull.x, y - pull.y) > 0.3;
+	}
 
 	function draw(now: number): void {
 		frame = 0;
 		if (!gl) return;
-		follow.x += (pointer.x - follow.x) * 0.16;
-		follow.y += (pointer.y - follow.y) * 0.16;
-		follow.press += ((pointer.over ? 1 : 0) - follow.press) * 0.1;
-		const dragX = Math.max(-40, Math.min(40, pointer.x - follow.x));
-		const dragY = Math.max(-40, Math.min(40, pointer.y - follow.y));
-		const age = ripple.start < 0 ? -1 : (now - ripple.start) / 1000;
-		if (age > RIPPLE_SEC) ripple.start = -1;
+		const held = pointer.down || (pointer.downAt > 0 && now - pointer.downAt < MIN_PRESS_MS);
+		const target = held ? PRESS_DEPTH : pointer.over ? TOUCH_DEPTH : 0;
+		// Пружина з тертям: тканина повертається швидко й без кругів, як натягнутий трикотаж.
+		dent.speed = (dent.speed + (target - dent.depth) * 0.17) * 0.68;
+		dent.depth += dent.speed;
+		// Натиснутий палець не відстає від курсора, легкий дотик — трохи.
+		const ease = held ? 0.6 : 0.22;
+		follow.x += (pointer.x - follow.x) * ease;
+		follow.y += (pointer.y - follow.y) * ease;
+		const stretching = stretch();
 
 		gl.uniform2f(uniforms.res, window.innerWidth, window.innerHeight);
 		gl.uniform1f(uniforms.dpr, dpr);
-		gl.uniform2f(uniforms.mouse, follow.x, follow.y);
-		gl.uniform2f(uniforms.drag, dragX, dragY);
-		gl.uniform1f(uniforms.press, follow.press);
-		gl.uniform3f(uniforms.ripple, ripple.x, ripple.y, ripple.start < 0 ? -1 : age);
+		gl.uniform2f(uniforms.dent, follow.x, follow.y);
+		gl.uniform1f(uniforms.depth, dent.depth);
+		gl.uniform2f(uniforms.seed, seed.x, seed.y);
+		gl.uniform2f(uniforms.pull, pull.x, pull.y);
 		gl.uniform1f(uniforms.footer, footerHeight());
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 
 		const moving =
+			held ||
+			stretching ||
 			Math.abs(pointer.x - follow.x) > 0.3 ||
 			Math.abs(pointer.y - follow.y) > 0.3 ||
-			Math.abs((pointer.over ? 1 : 0) - follow.press) > 0.01 ||
-			ripple.start >= 0;
+			Math.abs(target - dent.depth) > 0.003 ||
+			Math.abs(dent.speed) > 0.002;
 		if (moving) schedule();
 	}
 
@@ -111,15 +148,29 @@ export function startKnit(canvas: HTMLCanvasElement, footerHeight: () => number)
 	}
 
 	function press(event: PointerEvent): void {
+		if (event.button > 0) return;
 		move(event);
-		ripple.x = pointer.x;
-		ripple.y = pointer.y;
-		ripple.start = performance.now();
+		follow.x = pointer.x;
+		follow.y = pointer.y;
+		pointer.down = true;
+		anchor.x = pointer.x;
+		anchor.y = pointer.y;
+		pointer.downAt = performance.now();
+		// Складки щоразу лягають трохи інакше.
+		seed.x = Math.random() * Math.PI * 2;
+		seed.y = Math.random() * Math.PI * 2;
+		schedule();
 	}
 
-	function leave(event: PointerEvent): void {
-		// Дотик не «висить» над тканиною, як миша: відпустили палець — тканина випросталась.
-		if (event.type === 'pointerup' && event.pointerType === 'mouse') return;
+	function release(event: PointerEvent): void {
+		pointer.down = false;
+		// Палець не «висить» над тканиною, як миша: відпустили — тканина випросталась.
+		if (event.pointerType !== 'mouse') pointer.over = false;
+		schedule();
+	}
+
+	function leave(): void {
+		pointer.down = false;
 		pointer.over = false;
 		schedule();
 	}
@@ -130,8 +181,8 @@ export function startKnit(canvas: HTMLCanvasElement, footerHeight: () => number)
 	if (!still) {
 		window.addEventListener('pointermove', move, { signal });
 		window.addEventListener('pointerdown', press, { signal });
-		window.addEventListener('pointerup', leave, { signal });
-		window.addEventListener('pointercancel', leave, { signal });
+		window.addEventListener('pointerup', release, { signal });
+		window.addEventListener('pointercancel', release, { signal });
 		document.documentElement.addEventListener('pointerleave', leave, { signal });
 	}
 	resize();
