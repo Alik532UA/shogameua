@@ -1,0 +1,64 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+
+      - name: Resolve base path and origin
+        id: site
+        run: |
+          if [ -f static/CNAME ]; then
+            echo "base=" >> "$GITHUB_OUTPUT"
+            echo "origin=https://$(head -n 1 static/CNAME | tr -d '\r\n')" >> "$GITHUB_OUTPUT"
+          else
+            owner=$(printf '%s' '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')
+            echo "base=/${{ github.event.repository.name }}" >> "$GITHUB_OUTPUT"
+            echo "origin=https://$owner.github.io" >> "$GITHUB_OUTPUT"
+          fi
+
+      - run: npm run build
+        env:
+          BASE_PATH: ${{ steps.site.outputs.base }}
+          SITE_ORIGIN: ${{ steps.site.outputs.origin }}
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

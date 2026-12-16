@@ -1,0 +1,284 @@
+:root {
+	--sea-900: #0e2a47;
+	--sea-800: #143a5f;
+	--sea-700: #1d5386;
+	--wave: #4094be;
+	--gold: #facc3d;
+	--cream: #f4e8cd;
+	--ink: #0b1f35;
+	--line: rgb(244 232 205 / 16%);
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--sea-900);
+	color: var(--cream);
+	font-family: 'Nunito Variable', system-ui, sans-serif;
+	font-size: 1.0625rem;
+	line-height: 1.55;
+}
+
+img {
+	max-width: 100%;
+	display: block;
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.15;
+	margin: 0 0 0.6rem;
+}
+
+h1 {
+	font-size: clamp(2.4rem, 7vw, 4.6rem);
+}
+
+h2 {
+	font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+}
+
+a {
+	color: var(--gold);
+}
+
+:focus-visible {
+	outline: 3px solid var(--gold);
+	outline-offset: 3px;
+}
+
+ul {
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 0.85rem 1.25rem;
+}
+
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	color: var(--cream);
+	font-weight: 900;
+	font-size: 1.4rem;
+	text-decoration: none;
+}
+
+.header nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 1.1rem;
+}
+
+.header nav a {
+	color: var(--cream);
+	text-decoration: none;
+	font-weight: 700;
+	padding: 0.35rem 0;
+}
+
+.header nav a:hover,
+.header nav a[aria-current='page'] {
+	color: var(--gold);
+}
+
+.header nav .language {
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	padding: 0.25rem 0.8rem;
+}
+
+.hero {
+	display: flex;
+	align-items: flex-end;
+	min-height: min(72vh, 40rem);
+	background:
+		linear-gradient(180deg, rgb(14 42 71 / 10%) 20%, rgb(14 42 71 / 82%) 68%, var(--sea-900) 100%),
+		var(--hero) center / cover no-repeat;
+}
+
+.hero-content {
+	width: 100%;
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 3rem 1.25rem 2rem;
+	text-shadow: 0 2px 12px rgb(11 31 53 / 80%);
+}
+
+.lead {
+	font-size: 1.25rem;
+	max-width: 44rem;
+}
+
+.note {
+	font-size: 0.95rem;
+	opacity: 0.85;
+}
+
+.section {
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 3rem 1.25rem;
+	scroll-margin-top: 1rem;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.8rem;
+	margin: 1.2rem 0;
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	min-height: 3rem;
+	padding: 0.6rem 1.35rem;
+	border: 2px solid var(--line);
+	border-radius: 999px;
+	background: var(--sea-800);
+	color: var(--cream);
+	font: inherit;
+	font-weight: 800;
+	text-decoration: none;
+	text-shadow: none;
+	cursor: pointer;
+}
+
+.btn.primary {
+	background: var(--gold);
+	border-color: var(--gold);
+	color: var(--ink);
+}
+
+.btn.chip {
+	min-height: 2.6rem;
+	padding: 0.4rem 1rem;
+	font-weight: 700;
+}
+
+a.btn:hover,
+button.btn:hover {
+	border-color: var(--wave);
+}
+
+.btn.pending {
+	cursor: default;
+	opacity: 0.72;
+}
+
+.btn small {
+	font-size: 0.72rem;
+	font-weight: 700;
+	border: 1px solid currentcolor;
+	border-radius: 999px;
+	padding: 0 0.45rem;
+}
+
+.grid {
+	display: grid;
+	gap: 1rem;
+	margin-top: 1.4rem;
+}
+
+.features {
+	grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
+
+.gallery {
+	grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+}
+
+.gallery img {
+	width: 100%;
+	height: auto;
+	border-radius: 1rem;
+	border: 1px solid var(--line);
+}
+
+.columns {
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+}
+
+.card {
+	background: var(--sea-800);
+	border: 1px solid var(--line);
+	border-radius: 1.1rem;
+	padding: 1.35rem;
+}
+
+.card svg {
+	color: var(--gold);
+}
+
+.card h2 {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 1.35rem;
+}
+
+.list li {
+	padding: 0.55rem 0;
+	border-top: 1px solid var(--line);
+}
+
+.support {
+	background: var(--sea-800);
+	border-radius: 1.5rem;
+	border: 1px solid var(--line);
+}
+
+.contacts,
+.socials {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	margin-top: 1rem;
+}
+
+.footer {
+	margin-top: 2rem;
+	padding: 3.5rem 1.25rem 2rem;
+	background: var(--ink) var(--wave-image, none) top left / auto 40px repeat-x;
+	text-align: center;
+	font-size: 0.95rem;
+}
+
+.footer h2 {
+	font-size: 1.15rem;
+}
+
+.socials {
+	justify-content: center;
+	margin-bottom: 1.5rem;
+}
+
+@media (max-width: 30rem) {
+	.header nav {
+		width: 100%;
+		justify-content: space-between;
+		gap: 0.25rem 0.6rem;
+		font-size: 0.95rem;
+	}
+}

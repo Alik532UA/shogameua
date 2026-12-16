@@ -1,0 +1,38 @@
+/**
+ * Усі зовнішні посилання сайту, одним місцем.
+ * Порожній рядок означає «ще не створено»: кнопка показується неактивною з позначкою «скоро».
+ */
+export const links = {
+	/** Сторінка гри на itch.io. */
+	play: '',
+	/** Банка monobank: разова підтримка. */
+	jar: '',
+	/** «База» monobank: щомісячна підписка. */
+	baza: ''
+};
+
+export type SocialId =
+	'youtube' | 'tiktok' | 'instagram' | 'telegram' | 'facebook' | 'x' | 'reddit';
+
+/** Нік проєкту всюди: shogameua. Адресу вписати після реєстрації сторінки. */
+export const socials: { id: SocialId; label: string; url: string }[] = [
+	{ id: 'youtube', label: 'YouTube', url: '' },
+	{ id: 'tiktok', label: 'TikTok', url: '' },
+	{ id: 'instagram', label: 'Instagram', url: '' },
+	{ id: 'telegram', label: 'Telegram', url: '' },
+	{ id: 'facebook', label: 'Facebook', url: '' },
+	{ id: 'x', label: 'X', url: '' },
+	{ id: 'reddit', label: 'Reddit', url: '' }
+];
+
+const phone = '380937251208';
+
+export type ContactId = 'telegram' | 'viber' | 'whatsapp' | 'linkedin';
+
+/** Способи зв'язку з автором (ті самі, що в DigitalWorkshop). */
+export const contacts: { id: ContactId; label: string; url: string }[] = [
+	{ id: 'telegram', label: 'Telegram', url: 'https://t.me/alik532' },
+	{ id: 'viber', label: 'Viber', url: `viber://chat?number=%2B${phone}` },
+	{ id: 'whatsapp', label: 'WhatsApp', url: `https://wa.me/${phone}` },
+	{ id: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com/in/alik-qa-engineer' }
+];
