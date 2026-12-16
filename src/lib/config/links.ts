@@ -4,7 +4,7 @@
  */
 export const links = {
 	/** Сторінка гри на itch.io. */
-	play: '',
+	play: 'https://shogameua.itch.io/sho',
 	/** Банка monobank: разова підтримка. */
 	jar: 'https://send.monobank.ua/jar/AfVcLzvoN3',
 	/** «База» monobank: щомісячна підписка. */

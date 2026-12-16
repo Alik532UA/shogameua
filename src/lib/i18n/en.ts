@@ -47,12 +47,13 @@ export const en: Dictionary = {
 				'Passers-by, conversations and errands',
 				'Cars, marshrutkas, scooters, trams',
 				'Traffic rules for drivers',
-				'Building editor'
+				'Building editor',
+				'Web version on itch.io'
 			]
 		},
 		doing: {
 			title: 'In progress',
-			items: ['Web version on itch.io', 'Performance in the browser', 'Website and social media']
+			items: ['Performance in the browser', 'Website and social media']
 		},
 		planned: {
 			title: 'Next',
