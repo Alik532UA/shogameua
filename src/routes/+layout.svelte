@@ -21,10 +21,10 @@
 <KnitBackground />
 <div
 	class="shell"
-	style="--needle: url({asset('img/cursor/needle.svg')}); --hook: url({asset(
-		'img/cursor/hook.svg'
-	)}); --knit-cream: url({asset('img/knit-cream.svg')}); --knit-gold: url({asset(
-		'img/knit-gold.svg'
+	style="--needle: url({asset('svg/cursor/needle.svg')}); --hook: url({asset(
+		'svg/cursor/hook.svg'
+	)}); --knit-cream: url({asset('svg/knit-cream.svg')}); --knit-gold: url({asset(
+		'svg/knit-gold.svg'
 	)})"
 >
 	<Tabs />

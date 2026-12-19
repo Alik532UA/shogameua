@@ -1,6 +1,10 @@
 node_modules/
 build/
+dist/
 .svelte-kit/
+playwright-report/
+test-results/
+bundle-stats.html
 .env
 .env.*
 *.log

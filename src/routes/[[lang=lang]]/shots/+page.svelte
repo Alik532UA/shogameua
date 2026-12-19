@@ -8,11 +8,11 @@
 	const lang = $derived(languageOf(page.params.lang));
 	const t = $derived(dictionary(lang));
 	const shots = [
-		{ id: 'street', file: asset('img/street.jpg') },
-		{ id: 'opera', file: asset('img/opera-autumn.jpg') },
-		{ id: 'council', file: asset('img/city-council.jpg') },
-		{ id: 'kirkha', file: asset('img/kirkha.jpg') },
-		{ id: 'aerial', file: asset('img/aerial.jpg') }
+		{ id: 'street', file: asset('images/street.jpg') },
+		{ id: 'opera', file: asset('images/opera-autumn.jpg') },
+		{ id: 'council', file: asset('images/city-council.jpg') },
+		{ id: 'kirkha', file: asset('images/kirkha.jpg') },
+		{ id: 'aerial', file: asset('images/aerial.jpg') }
 	] as const;
 </script>
 

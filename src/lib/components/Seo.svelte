@@ -28,6 +28,6 @@
 	<meta property="og:title" content={title} />
 	<meta property="og:description" content={description} />
 	<meta property="og:url" content={absolute(lang)} />
-	<meta property="og:image" content={new URL(asset('img/og.jpg'), page.url.origin).href} />
+	<meta property="og:image" content={new URL(asset('og/og.jpg'), page.url.origin).href} />
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>

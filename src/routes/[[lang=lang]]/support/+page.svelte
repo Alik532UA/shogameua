@@ -77,7 +77,7 @@
 	</div>
 	{#if links.jar}
 		<figure class="jar-qr patch" data-testid="support-qr">
-			<img src={asset('img/jar-qr.png')} alt={t.support.qrAlt} width="444" height="444" />
+			<img src={asset('images/jar-qr.png')} alt={t.support.qrAlt} width="444" height="444" />
 			<figcaption>{t.support.qr}</figcaption>
 		</figure>
 	{/if}

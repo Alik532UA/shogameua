@@ -1,5 +1,5 @@
-import { en } from './en';
-import { uk, type Dictionary } from './uk';
+import { en } from './locales/en';
+import { uk, type Dictionary } from './locales/uk';
 
 export type Language = 'uk' | 'en';
 
