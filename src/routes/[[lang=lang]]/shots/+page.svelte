@@ -9,8 +9,9 @@
 	const t = $derived(dictionary(lang));
 	const shots = [
 		{ id: 'street', file: asset('img/street.jpg') },
-		{ id: 'opera', file: asset('img/opera.jpg') },
-		{ id: 'stairs', file: asset('img/stairs.jpg') },
+		{ id: 'opera', file: asset('img/opera-autumn.jpg') },
+		{ id: 'council', file: asset('img/city-council.jpg') },
+		{ id: 'kirkha', file: asset('img/kirkha.jpg') },
 		{ id: 'aerial', file: asset('img/aerial.jpg') }
 	] as const;
 </script>
@@ -29,7 +30,7 @@
 			{@const shot = shots[index]}
 			{#if shot}
 				<figure>
-					<img src={shot.file} alt="" width="1280" height="720" />
+					<img src={shot.file} alt="" width="1920" height="1080" />
 					<figcaption>{t.shots.items[shot.id]}</figcaption>
 				</figure>
 			{/if}

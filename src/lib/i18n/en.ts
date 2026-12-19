@@ -22,8 +22,9 @@ export const en: Dictionary = {
 		title: 'Screenshots',
 		items: {
 			street: 'Over 11,000 buildings from OpenStreetMap data, with current street names.',
-			opera: 'The Opera House. Marshrutka minibuses and passers-by you can talk to.',
-			stairs: 'The Potemkin Stairs. Spring, summer, autumn and winter, rain and snow.',
+			opera: 'The Opera House in autumn: a square with a fountain and the streets around.',
+			council: 'The City Council in spring: the game has four seasons, rain and snow.',
+			kirkha: 'The Kirkha church at sunset: house windows light up in the evenings.',
 			aerial: 'The whole centre is open, and you can rebuild houses in the editor.'
 		}
 	},
