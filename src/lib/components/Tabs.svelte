@@ -2,8 +2,8 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import IconDeviceGamepad2 from '@tabler/icons-svelte/icons/device-gamepad-2';
+	import IconBriefcase from '@tabler/icons-svelte/icons/briefcase';
 	import IconHeart from '@tabler/icons-svelte/icons/heart';
-	import IconMessages from '@tabler/icons-svelte/icons/messages';
 	import IconPhoto from '@tabler/icons-svelte/icons/photo';
 	import IconRoute from '@tabler/icons-svelte/icons/route';
 	import { pages } from '#lib/config/pages.ts';
@@ -16,7 +16,7 @@
 		shots: IconPhoto,
 		plans: IconRoute,
 		support: IconHeart,
-		contact: IconMessages
+		contact: IconBriefcase
 	};
 	const current = $derived(pages.find((item) => item.route === page.route.id) ?? pages[0]);
 	const other = $derived(resolve(current.route, { lang: langParam(lang === 'uk' ? 'en' : 'uk') }));

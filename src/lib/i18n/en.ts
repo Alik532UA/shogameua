@@ -5,7 +5,13 @@ export const en: Dictionary = {
 	title: 'SHO: an open-world game set in Odesa',
 	description:
 		'An indie open-world game where all of Odesa, Ukraine, is knitted from yarn. Four seasons, talking passers-by, water fights instead of weapons.',
-	nav: { game: 'Game', shots: 'Shots', plans: 'Roadmap', support: 'Support', contact: 'Contact' },
+	nav: {
+		game: 'Game',
+		shots: 'Shots',
+		plans: 'Roadmap',
+		support: 'Support',
+		contact: 'Partnership'
+	},
 	pager: { previous: 'Previous', next: 'Next' },
 	switchLanguage: { label: 'UA', aria: 'Переключити на українську' },
 	soon: 'soon',
@@ -24,7 +30,7 @@ export const en: Dictionary = {
 	support: {
 		title: 'Fund the development',
 		text: 'I build SHO on my own. If the game covers my expenses, I will work on it full time, and new streets, features and phone support will arrive faster.',
-		jar: 'One-off: monobank jar',
+		jar: 'Monobank jar',
 		baza: 'Monthly: monobank Baza',
 		qr: 'Or scan with your phone',
 		qrAlt: 'QR code for the monobank jar',
@@ -33,8 +39,25 @@ export const en: Dictionary = {
 		copied: 'Link copied'
 	},
 	contact: {
-		title: 'Contact the author',
-		text: 'Ideas, bugs, partnership: write wherever suits you.'
+		title: 'Partnership',
+		text: 'In-game advertising, a sole sponsor or a patron. Ideas and bugs are welcome too.',
+		writeMe: 'Write wherever suits you:',
+		limits:
+			'In every option we do not advertise casinos and gambling, adult goods, medicines, alcohol, tobacco, political parties and the like.',
+		options: {
+			ads: {
+				title: 'Advertising',
+				text: 'Your sign or object on the in-game city map. A contract for 1–3 months (say, 2), renewable. Once a sole sponsor appears, the contract cannot be renewed any further.'
+			},
+			sponsor: {
+				title: 'Sole sponsor',
+				text: 'All advertising in the game is yours alone. The exclusivity starts at payment, but partners who have already signed get their services until their contract ends (usually 1–3 months).'
+			},
+			patron: {
+				title: 'Patron',
+				text: 'No advertising in the game at all. You cover the costs of the game as a charitable gift, and the author gets time to keep developing it.'
+			}
+		}
 	},
 	plans: {
 		title: 'Roadmap',
