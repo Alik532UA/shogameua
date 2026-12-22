@@ -12,20 +12,30 @@ export const links = {
 };
 
 export type SocialId =
-	'youtube' | 'tiktok' | 'instagram' | 'telegram' | 'facebook' | 'x' | 'reddit';
+	| 'youtube'
+	| 'tiktok'
+	| 'instagram'
+	| 'threads'
+	| 'telegram'
+	| 'facebook'
+	| 'x'
+	| 'linkedin'
+	| 'reddit';
 
 /** Нік проєкту всюди: shogameua. Адресу вписати після реєстрації сторінки. */
 export const socials: { id: SocialId; label: string; url: string }[] = [
 	{ id: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@shogameua' },
 	{ id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@shogameua' },
 	{ id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/shogameua/' },
+	{ id: 'threads', label: 'Threads', url: 'https://www.threads.com/@shogameua' },
 	{ id: 'telegram', label: 'Telegram', url: 'https://t.me/shogameua' },
 	{
 		id: 'facebook',
 		label: 'Facebook',
-		url: 'https://www.facebook.com/profile.php?id=61597385862989'
+		url: 'https://www.facebook.com/shogameua/'
 	},
 	{ id: 'x', label: 'X', url: 'https://x.com/shogameua' },
+	{ id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/company/shogameua' },
 	{ id: 'reddit', label: 'Reddit', url: '' }
 ];
 
