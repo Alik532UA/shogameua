@@ -891,7 +891,7 @@ figcaption {
 
 	.done ul {
 		grid-template-columns: 1fr 1fr;
-		grid-template-rows: repeat(8, var(--row));
+		grid-template-rows: repeat(7, var(--row));
 		grid-auto-flow: column;
 	}
 
@@ -901,6 +901,24 @@ figcaption {
 
 	.card.off {
 		display: flex;
+	}
+}
+
+/* Той самий огляд на невисокому екрані (1280×720): права колонка вища за ліву, тому щільніше. */
+@media (min-width: 60rem) and (min-height: 42rem) and (max-height: 50rem) {
+	.deck {
+		--row: 2.5rem;
+		--gap: 0.35rem;
+		row-gap: 0.5rem;
+	}
+
+	.column,
+	.column.active {
+		gap: 0.4rem;
+	}
+
+	.column h2 {
+		padding-block: 0.25rem;
 	}
 }
 

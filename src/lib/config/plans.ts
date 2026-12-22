@@ -12,16 +12,14 @@ export const plans = {
 		'water',
 		'gangs',
 		'transport',
-		'rules',
 		'garage',
 		'karting',
-		'editor',
 		'online',
 		'controls',
 		'web',
 		'site'
 	],
-	doing: ['speed', 'videos'],
+	doing: ['rules', 'editor', 'speed', 'videos'],
 	planned: ['story', 'districts', 'races', 'voting']
 } as const;
 

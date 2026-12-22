@@ -25,7 +25,7 @@ export const en: Dictionary = {
 			opera: 'The Opera House in autumn: a square with a fountain and the streets around.',
 			council: 'The City Council in spring: the game has four seasons, rain and snow.',
 			kirkha: 'The Kirkha church at sunset: house windows light up in the evenings.',
-			aerial: 'The whole centre is open, and you can rebuild houses in the editor.'
+			aerial: 'The whole centre is open, from Derybasivska to Prymorskyi Boulevard.'
 		}
 	},
 	support: {
