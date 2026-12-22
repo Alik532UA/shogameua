@@ -21,20 +21,31 @@
 
 	/** Найменший зсув колеса, який ще вважаємо рухом, а не тремтінням тачпада. */
 	const WHEEL_MIN = 4;
-	/** Клацання колеса миші: стільки гортає далі навіть без паузи. */
+	/** Стільки пікселів прокрутки тачпада гортають один кадр. */
+	const WHEEL_STEP = 100;
+	/** Окрема подія з таким зсувом — клацання колеса миші: рівно один кадр. */
 	const WHEEL_NOTCH = 50;
-	/** Пауза, після якої це вже новий жест, а не хвіст інерції. */
+	/** Частіші за це події — суцільний потік, їх рахуємо за пройденою відстанню. */
+	const WHEEL_STREAM = 35;
+	/** Пауза, після якої це вже новий жест. */
 	const WHEEL_PAUSE = 200;
-	/** Частіше за це колесо не гортає, щоб фото не пролітали. */
-	const WHEEL_COOLDOWN = 550;
 	const SWIPE_MIN = 40;
+	/** Неквапна анімація для одного кадру і коротка, коли гортають підряд. */
+	const SLOW_MS = 900;
+	const QUICK_MS = 280;
+	const BURST_MS = 450;
 
-	let lastWheel = 0;
-	let lastStep = 0;
+	let speed = $state(SLOW_MS);
+	let lastStep = -Infinity;
+	let lastWheel = -Infinity;
+	let travel = 0;
 	let start: { x: number; y: number } | null = null;
 
 	function step(delta: number): void {
-		index = (index + delta + slides.length) % slides.length;
+		const now = performance.now();
+		speed = now - lastStep < BURST_MS ? QUICK_MS : SLOW_MS;
+		lastStep = now;
+		index = (((index + delta) % slides.length) + slides.length) % slides.length;
 	}
 
 	/** Найкоротша відстань від поточного кадру по колу: -2…2 для пʼяти кадрів. */
@@ -50,12 +61,23 @@
 		// Firefox віддає рядки, а не пікселі.
 		const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? raw * 40 : raw;
 		if (Math.abs(delta) < WHEEL_MIN) return;
-		const now = event.timeStamp;
-		const fresh = now - lastWheel > WHEEL_PAUSE || Math.abs(delta) >= WHEEL_NOTCH;
-		lastWheel = now;
-		if (!fresh || now - lastStep < WHEEL_COOLDOWN) return;
-		lastStep = now;
-		step(Math.sign(delta));
+		const gap = event.timeStamp - lastWheel;
+		lastWheel = event.timeStamp;
+		const direction = Math.sign(delta);
+		// Жодної паузи між кадрами: скільки накрутили, стільки й перегорнулося.
+		if (gap > WHEEL_PAUSE || (gap > WHEEL_STREAM && Math.abs(delta) >= WHEEL_NOTCH)) {
+			travel = 0;
+			// Браузер може злити кілька швидких клацань в одну подію: жодне не губимо.
+			step(direction * Math.max(1, Math.round(Math.abs(delta) / WHEEL_STEP)));
+			return;
+		}
+		if (direction !== Math.sign(travel)) travel = 0;
+		travel += delta;
+		const frames = Math.trunc(travel / WHEEL_STEP);
+		if (frames !== 0) {
+			travel -= frames * WHEEL_STEP;
+			step(frames);
+		}
 	}
 
 	function press(event: PointerEvent): void {
@@ -90,6 +112,7 @@
 			class="stage"
 			role="group"
 			aria-label={label}
+			style:--move="{speed}ms"
 			onwheel={wheel}
 			onpointerdown={press}
 			onpointerup={release}
@@ -162,10 +185,10 @@
 		scale: 0.6;
 		filter: brightness(0.5);
 		transition:
-			translate 900ms cubic-bezier(0.22, 0.7, 0.2, 1),
-			scale 900ms cubic-bezier(0.22, 0.7, 0.2, 1),
-			opacity 900ms ease,
-			filter 900ms ease;
+			translate var(--move) cubic-bezier(0.22, 0.7, 0.2, 1),
+			scale var(--move) cubic-bezier(0.22, 0.7, 0.2, 1),
+			opacity var(--move) ease,
+			filter var(--move) ease;
 	}
 
 	.stage img[data-offset='0'] {
