@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { asset } from '$app/paths';
 	import { dictionary, languageOf } from '#lib/i18n/index.ts';
-	import Pager from '#lib/components/Pager.svelte';
+	import Carousel from '#lib/components/Carousel.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 
 	const lang = $derived(languageOf(page.params.lang));
@@ -14,6 +14,7 @@
 		{ id: 'kirkha', file: asset('images/kirkha.jpg') },
 		{ id: 'aerial', file: asset('images/aerial.jpg') }
 	] as const;
+	const slides = $derived(shots.map((shot) => ({ ...shot, caption: t.shots.items[shot.id] })));
 </script>
 
 <Seo
@@ -25,15 +26,5 @@
 
 <section class="view">
 	<h1 class="visually-hidden">{t.shots.title}</h1>
-	<Pager count={shots.length} previous={t.pager.previous} next={t.pager.next}>
-		{#snippet screen(index)}
-			{@const shot = shots[index]}
-			{#if shot}
-				<figure>
-					<img src={shot.file} alt="" width="1920" height="1080" />
-					<figcaption>{t.shots.items[shot.id]}</figcaption>
-				</figure>
-			{/if}
-		{/snippet}
-	</Pager>
+	<Carousel {slides} label={t.shots.title} previous={t.pager.previous} next={t.pager.next} />
 </section>
