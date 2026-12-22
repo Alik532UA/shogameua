@@ -63,25 +63,31 @@ export const en: Dictionary = {
 	plans: {
 		title: 'Roadmap',
 		lead: 'What is done, what is in progress and what comes next.',
-		done: {
-			title: 'Done',
-			items: [
-				'Open city from OpenStreetMap data',
-				'Seasons and weather',
-				'Passers-by, conversations and errands',
-				'Cars, marshrutkas, scooters, trams',
-				'Traffic rules for drivers',
-				'Building editor',
-				'Web version on itch.io'
-			]
-		},
-		doing: {
-			title: 'In progress',
-			items: ['Performance in the browser', 'Website and social media']
-		},
-		planned: {
-			title: 'Next',
-			items: ['Touch controls for phones', 'Quests and story', 'New districts of Odesa']
+		status: { done: 'Done', doing: 'In progress', planned: 'Planned' },
+		filter: 'Show by status',
+		items: {
+			osm: 'Open city from OpenStreetMap data',
+			landmarks: 'Landmarks you can walk into',
+			seasons: 'Seasons and weather',
+			people: 'Voiced passers-by, chats and errands',
+			quests: 'A tutorial cat and district tasks',
+			water: 'Water fights instead of weapons',
+			gangs: 'Gangs and bollard turf',
+			transport: 'Cars, marshrutkas, scooters, trams',
+			rules: 'Traffic lights and road rules for drivers',
+			garage: 'Car dealership, garage and tuning',
+			karting: 'Underground karting',
+			editor: 'Building editor',
+			online: 'Online walks with friends',
+			controls: 'Touch controls and gamepad',
+			web: 'Web version on itch.io',
+			site: 'Game website and social pages',
+			speed: 'Performance in the browser',
+			videos: 'Videos and posts on social media',
+			story: 'A storyline',
+			districts: 'New Odesa districts',
+			races: 'Online races with friends',
+			voting: 'Voting on players’ buildings'
 		}
 	},
 	footer: {
