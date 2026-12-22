@@ -13,14 +13,12 @@
 	import IconFlag from '@tabler/icons-svelte/icons/flag';
 	import IconFlag3 from '@tabler/icons-svelte/icons/flag-3';
 	import IconGauge from '@tabler/icons-svelte/icons/gauge';
-	import IconHammer from '@tabler/icons-svelte/icons/hammer';
 	import IconMap from '@tabler/icons-svelte/icons/map';
 	import IconMap2 from '@tabler/icons-svelte/icons/map-2';
 	import IconMessageCircle from '@tabler/icons-svelte/icons/message-circle';
 	import IconTool from '@tabler/icons-svelte/icons/tool';
 	import IconSpeakerphone from '@tabler/icons-svelte/icons/speakerphone';
 	import IconSteeringWheel from '@tabler/icons-svelte/icons/steering-wheel';
-	import IconThumbUp from '@tabler/icons-svelte/icons/thumb-up';
 	import IconTrafficLights from '@tabler/icons-svelte/icons/traffic-lights';
 	import IconTrophy from '@tabler/icons-svelte/icons/trophy';
 	import IconUsersGroup from '@tabler/icons-svelte/icons/users-group';
@@ -49,7 +47,6 @@
 		rules: IconTrafficLights,
 		garage: IconCarGarage,
 		karting: IconSteeringWheel,
-		editor: IconHammer,
 		online: IconUsersGroup,
 		controls: IconDeviceMobile,
 		web: IconWorld,
@@ -58,8 +55,7 @@
 		videos: IconSpeakerphone,
 		story: IconBook,
 		districts: IconMap2,
-		races: IconFlag,
-		voting: IconThumbUp
+		races: IconFlag
 	};
 	const marks: Record<PlanStatus, typeof IconMap> = {
 		done: IconCircleCheck,

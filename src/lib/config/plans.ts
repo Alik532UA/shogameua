@@ -19,8 +19,8 @@ export const plans = {
 		'web',
 		'site'
 	],
-	doing: ['rules', 'editor', 'speed', 'videos'],
-	planned: ['story', 'districts', 'races', 'voting']
+	doing: ['rules', 'speed', 'videos'],
+	planned: ['story', 'districts', 'races']
 } as const;
 
 export type PlanStatus = keyof typeof plans;

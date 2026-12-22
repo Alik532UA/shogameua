@@ -77,7 +77,6 @@ export const en: Dictionary = {
 			rules: 'Traffic lights and road rules for drivers',
 			garage: 'Car dealership, garage and tuning',
 			karting: 'Underground karting',
-			editor: 'Building editor',
 			online: 'Online walks with friends',
 			controls: 'Touch controls and gamepad',
 			web: 'Web version on itch.io',
@@ -86,8 +85,7 @@ export const en: Dictionary = {
 			videos: 'Videos and posts on social media',
 			story: 'A storyline',
 			districts: 'New Odesa districts',
-			races: 'Online races with friends',
-			voting: 'Voting on players’ buildings'
+			races: 'Online races with friends'
 		}
 	},
 	footer: {
