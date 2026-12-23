@@ -30,6 +30,8 @@
 	}
 
 	function keys(event: KeyboardEvent): void {
+		// Alt+← — це «назад» у браузері, а не попередній кадр.
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 		if (event.key === 'ArrowLeft') step(-1);
 		if (event.key === 'ArrowRight') step(1);
 	}
