@@ -4,6 +4,7 @@ export const uk = {
 	description:
 		'Інді-гра у відкритому місті: вся Одеса зв’язана з ниток. Чотири пори року, розмови з перехожими, водні бої замість зброї.',
 	nav: { game: 'Гра', shots: 'Кадри', plans: 'Плани', support: 'Підтримати', contact: 'Співпраця' },
+	skipToContent: 'Перейти до вмісту',
 	pager: { previous: 'Назад', next: 'Далі' },
 	switchLanguage: { label: 'EN', aria: 'Switch to English' },
 	soon: 'скоро',

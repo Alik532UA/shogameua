@@ -12,6 +12,7 @@ export const en: Dictionary = {
 		support: 'Support',
 		contact: 'Partnership'
 	},
+	skipToContent: 'Skip to content',
 	pager: { previous: 'Previous', next: 'Next' },
 	switchLanguage: { label: 'UA', aria: 'Переключити на українську' },
 	soon: 'soon',
