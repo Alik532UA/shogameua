@@ -92,5 +92,9 @@ export const en: Dictionary = {
 	footer: {
 		follow: 'Follow the project'
 	},
+	bgDebug: {
+		title: 'Background switcher (debug)',
+		items: ['Current', 'Knit map', 'Blue ropes', 'Night tapestry']
+	},
 	notFound: { title: 'Page not found', home: 'Back to home' }
 };

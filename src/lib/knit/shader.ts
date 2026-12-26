@@ -1,4 +1,5 @@
 import { DENTS } from './dents';
+import { odesaMapGlsl } from './mapShader';
 
 export const vertexShader = `
 attribute vec2 a_position;
@@ -77,6 +78,8 @@ vec3 shade(vec3 base, vec4 s, vec2 tilt) {
 	lit += vec3(0.06) * pow(diffuse, 8.0);
 	return mix(base * 0.34, lit, smoothstep(0.0, 0.4, s.x));
 }
+
+${odesaMapGlsl}
 
 /* Натиск пальцем: вм'ятина, петлі стягуються до неї, а навколо йдуть складки. */
 void press(vec2 px, vec4 state, vec2 pull, inout vec2 offset, inout vec2 tilt,
@@ -162,12 +165,19 @@ void main() {
 
 	if (abs(above) < CW * 0.5) {
 		vec4 s = stitch(vec2(above + CW * 0.5, q.x));
-		color = shade(FOAM, vec4(s.x, s.z, s.y, s.w), tilt);
+		vec3 foamCol = u_mode > 2.5 ? vec3(0.560, 0.720, 0.800) : FOAM;
+		color = shade(foamCol, vec4(s.x, s.z, s.y, s.w), tilt);
 	} else if (abs(below) < CW * 0.55) {
 		vec4 s = stitch(vec2(below + CW * 0.55, q.x + 7.0));
-		color = shade(NAVY, vec4(s.x, s.z, s.y, s.w), tilt);
+		vec3 navyCol = u_mode > 2.5 ? vec3(0.055, 0.125, 0.255) : NAVY;
+		color = shade(navyCol, vec4(s.x, s.z, s.y, s.w), tilt);
 	} else {
-		color = shade(above > 0.0 ? SEA : DEEP, stitch(q), tilt);
+		if (u_mode < 0.5 || above <= 0.0) {
+			vec3 baseCol = above > 0.0 ? SEA : (u_mode > 2.5 ? vec3(0.045, 0.130, 0.270) : DEEP);
+			color = shade(baseCol, stitch(q), tilt);
+		} else {
+			color = renderOdesaMap(q, tilt);
+		}
 		/* Тінь від шнурів на тканині. */
 		color *= 1.0 - 0.35 * exp(-abs(below + CW * 0.9) / 6.0);
 	}

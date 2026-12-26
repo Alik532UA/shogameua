@@ -224,6 +224,10 @@ button.btn:active {
 	border-radius: 50%;
 }
 
+.btn.round::after {
+	inset: 0.24rem;
+}
+
 .btn.round.pending {
 	filter: saturate(0.4) brightness(0.86);
 }
@@ -559,7 +563,7 @@ figcaption {
 	}
 
 	.socials {
-		gap: 0.35rem;
+		gap: 0.45rem;
 	}
 
 	.socials .btn.round {
@@ -747,7 +751,7 @@ figcaption {
 .switch {
 	display: flex;
 	justify-content: center;
-	gap: 0.5rem;
+	gap: 0.65rem;
 }
 
 .switch .btn {
@@ -884,7 +888,7 @@ figcaption {
 		flex: none;
 		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 		grid-template-rows: auto 1fr;
-		gap: 0.8rem 1.6rem;
+		gap: 0.8rem 1.8rem;
 		/* Тіні карток не повинні обрізатися. */
 		overflow: visible;
 	}

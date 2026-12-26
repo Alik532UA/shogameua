@@ -14,6 +14,9 @@
 	const t = $derived(dictionary(lang));
 
 	let copied = $state(false);
+	let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+	$effect(() => () => clearTimeout(copiedTimer));
 
 	/** Ділимося головною сторінкою: другові потрібна гра, а не вікно донатів. */
 	async function share(): Promise<void> {
@@ -25,6 +28,10 @@
 			} else {
 				await navigator.clipboard.writeText(url);
 				copied = true;
+				clearTimeout(copiedTimer);
+				copiedTimer = setTimeout(() => {
+					copied = false;
+				}, 3000);
 			}
 		} catch {
 			// Людина закрила вікно «поділитися» або браузер не дав доступ до буфера.

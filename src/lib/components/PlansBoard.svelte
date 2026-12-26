@@ -91,6 +91,14 @@
 	}
 
 	function keys(event: KeyboardEvent): void {
+		if (pageCount <= 1 || event.metaKey || event.ctrlKey || event.altKey) return;
+		const target = event.target as HTMLElement | null;
+		if (
+			target &&
+			(target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+		) {
+			return;
+		}
 		if (event.key === 'ArrowLeft') turn(-1);
 		if (event.key === 'ArrowRight') turn(1);
 	}

@@ -1,5 +1,13 @@
 import { createDents } from './dents';
+import { createOdesaTextures } from './odesaTexture';
 import { fragmentShader, vertexShader } from './shader';
+
+export type KnitMode = 0 | 1 | 2 | 3;
+
+export interface KnitHandle {
+	setMode: (mode: KnitMode) => void;
+	destroy: () => void;
+}
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
 	const shader = gl.createShader(type);
@@ -26,12 +34,26 @@ function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
  * Малює тканину на canvas і стежить за курсором. Кадри йдуть лише поки щось рухається.
  * Повертає функцію, що все зупиняє. Без WebGL лишається звичайний колір фону.
  */
-export function startKnit(canvas: HTMLCanvasElement, footerHeight: () => number): () => void {
+export function startKnit(
+	canvas: HTMLCanvasElement,
+	footerHeight: () => number,
+	initialMode: KnitMode = 0,
+	landSrc = '/images/odesa-land.png',
+	roadsSrc = '/images/odesa-roads.png'
+): KnitHandle {
+	const noop: KnitHandle = { setMode() {}, destroy() {} };
 	const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
-	if (!gl) return () => {};
+	if (!gl) return noop;
 	const program = createProgram(gl);
-	if (!program) return () => {};
+	if (!program) return noop;
 	gl.useProgram(program);
+
+	let scheduleRef = () => {};
+	const mapTextures = createOdesaTextures(gl, landSrc, roadsSrc, () => scheduleRef());
+	gl.activeTexture(gl.TEXTURE0);
+	gl.bindTexture(gl.TEXTURE_2D, mapTextures.land);
+	gl.activeTexture(gl.TEXTURE1);
+	gl.bindTexture(gl.TEXTURE_2D, mapTextures.rope);
 
 	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -48,8 +70,15 @@ export function startKnit(canvas: HTMLCanvasElement, footerHeight: () => number)
 		hover: uniform('u_hover'),
 		dents: uniform('u_dents'),
 		pulls: uniform('u_pulls'),
-		footer: uniform('u_footer')
+		footer: uniform('u_footer'),
+		mode: uniform('u_mode'),
+		landMap: uniform('u_landMap'),
+		ropeMap: uniform('u_ropeMap')
 	};
+	gl.uniform1i(uniforms.landMap, 0);
+	gl.uniform1i(uniforms.ropeMap, 1);
+
+	let mode: KnitMode = initialMode;
 
 	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const pointer = { x: -999, y: -999, over: false };
@@ -78,6 +107,7 @@ export function startKnit(canvas: HTMLCanvasElement, footerHeight: () => number)
 		gl.uniform4fv(uniforms.dents, dents.places);
 		gl.uniform2fv(uniforms.pulls, dents.pulls);
 		gl.uniform1f(uniforms.footer, footerHeight());
+		gl.uniform1f(uniforms.mode, mode);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 
 		const moving =
@@ -91,6 +121,7 @@ export function startKnit(canvas: HTMLCanvasElement, footerHeight: () => number)
 	function schedule(): void {
 		if (!frame) frame = requestAnimationFrame(draw);
 	}
+	scheduleRef = schedule;
 
 	function resize(): void {
 		if (!gl) return;
@@ -146,8 +177,16 @@ export function startKnit(canvas: HTMLCanvasElement, footerHeight: () => number)
 	}
 	resize();
 
-	return () => {
-		controller.abort();
-		cancelAnimationFrame(frame);
+	return {
+		setMode(next: KnitMode) {
+			if (mode === next) return;
+			mode = next;
+			schedule();
+		},
+		destroy() {
+			controller.abort();
+			cancelAnimationFrame(frame);
+			mapTextures.dispose();
+		}
 	};
 }
