@@ -2,10 +2,10 @@ import { createDents } from './dents';
 import { createOdesaTextures } from './odesaTexture';
 import { fragmentShader, vertexShader } from './shader';
 
-export type KnitMode = 0 | 1 | 2 | 3;
+export type KnitTheme = 'dark' | 'light';
 
 export interface KnitHandle {
-	setMode: (mode: KnitMode) => void;
+	setTheme: (theme: KnitTheme) => void;
 	destroy: () => void;
 }
 
@@ -37,11 +37,11 @@ function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
 export function startKnit(
 	canvas: HTMLCanvasElement,
 	footerHeight: () => number,
-	initialMode: KnitMode = 0,
+	initialTheme: KnitTheme = 'dark',
 	landSrc = '/images/odesa-land.png',
 	roadsSrc = '/images/odesa-roads.png'
 ): KnitHandle {
-	const noop: KnitHandle = { setMode() {}, destroy() {} };
+	const noop: KnitHandle = { setTheme() {}, destroy() {} };
 	const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
 	if (!gl) return noop;
 	const program = createProgram(gl);
@@ -71,14 +71,15 @@ export function startKnit(
 		dents: uniform('u_dents'),
 		pulls: uniform('u_pulls'),
 		footer: uniform('u_footer'),
-		mode: uniform('u_mode'),
+		light: uniform('u_light'),
 		landMap: uniform('u_landMap'),
 		ropeMap: uniform('u_ropeMap')
 	};
 	gl.uniform1i(uniforms.landMap, 0);
 	gl.uniform1i(uniforms.ropeMap, 1);
 
-	let mode: KnitMode = initialMode;
+	let lightTarget = initialTheme === 'light' ? 1 : 0;
+	let lightNow = lightTarget;
 
 	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const pointer = { x: -999, y: -999, over: false };
@@ -96,6 +97,7 @@ export function startKnit(
 		// Поки тиснуть або вм'ятина під курсором ще не випросталась, опуклості там немає.
 		const target = pointer.over && !dents.pressing ? 1 - dents.cover(follow) : 0;
 		follow.hover += (target - follow.hover) * 0.1;
+		lightNow = still ? lightTarget : lightNow + (lightTarget - lightNow) * 0.16;
 		const dragX = Math.max(-40, Math.min(40, pointer.x - follow.x));
 		const dragY = Math.max(-40, Math.min(40, pointer.y - follow.y));
 
@@ -107,14 +109,15 @@ export function startKnit(
 		gl.uniform4fv(uniforms.dents, dents.places);
 		gl.uniform2fv(uniforms.pulls, dents.pulls);
 		gl.uniform1f(uniforms.footer, footerHeight());
-		gl.uniform1f(uniforms.mode, mode);
+		gl.uniform1f(uniforms.light, lightNow);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 
 		const moving =
 			dents.active ||
 			Math.abs(pointer.x - follow.x) > 0.3 ||
 			Math.abs(pointer.y - follow.y) > 0.3 ||
-			Math.abs(target - follow.hover) > 0.01;
+			Math.abs(target - follow.hover) > 0.01 ||
+			Math.abs(lightTarget - lightNow) > 0.004;
 		if (moving) schedule();
 	}
 
@@ -178,9 +181,10 @@ export function startKnit(
 	resize();
 
 	return {
-		setMode(next: KnitMode) {
-			if (mode === next) return;
-			mode = next;
+		setTheme(next: KnitTheme) {
+			const nextTarget = next === 'light' ? 1 : 0;
+			if (lightTarget === nextTarget) return;
+			lightTarget = nextTarget;
 			schedule();
 		},
 		destroy() {

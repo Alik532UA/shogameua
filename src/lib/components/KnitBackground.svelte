@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
-	import { startKnit, type KnitHandle, type KnitMode } from '#lib/knit/startKnit.ts';
+	import { startKnit, type KnitHandle, type KnitTheme } from '#lib/knit/startKnit.ts';
 
-	let { mode = 0 }: { mode?: KnitMode } = $props();
+	let { theme = 'dark' }: { theme?: KnitTheme } = $props();
 	let canvas: HTMLCanvasElement;
 	let handle: KnitHandle | null = null;
 
@@ -11,7 +11,7 @@
 		handle = startKnit(
 			canvas,
 			() => document.querySelector('.footer')?.getBoundingClientRect().height ?? 90,
-			mode,
+			theme,
 			asset('images/odesa-land.png'),
 			asset('images/odesa-roads.png')
 		);
@@ -22,14 +22,12 @@
 	});
 
 	$effect(() => {
-		handle?.setMode(mode);
+		handle?.setTheme(theme);
 	});
 </script>
 
 <canvas class="knit" bind:this={canvas} aria-hidden="true"></canvas>
-{#if mode > 0}
-	<span class="osm-credit">© OpenStreetMap contributors</span>
-{/if}
+<span class="osm-credit">© OpenStreetMap contributors</span>
 
 <style>
 	.osm-credit {
@@ -37,10 +35,10 @@
 		right: 0.65rem;
 		bottom: 0.45rem;
 		z-index: 2;
-		color: rgb(220 235 255 / 68%);
+		color: var(--credit-color);
 		font-size: 0.68rem;
 		font-weight: 700;
-		text-shadow: 0 1px 3px rgb(4 12 28 / 90%);
+		text-shadow: var(--credit-shadow);
 		pointer-events: none;
 	}
 </style>

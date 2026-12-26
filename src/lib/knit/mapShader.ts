@@ -1,13 +1,11 @@
 /**
- * GLSL-фрагмент для трьох тематичних варіантів в'язаної OpenStreetMap-карти центру Одеси:
- *   mode 1 — морська карта на трикотажі (усереднений мікс сайту й меню гри)
- *   mode 2 — рельєфна синя в'язка з білими/блакитними канатами (максимальна читабельність)
- *   mode 3 — нічний бурштиновий гобелен, прошитий золотим шнуром
+ * GLSL-фрагмент для в'язаної OpenStreetMap-карти центру Одеси («Карта-трикотаж»)
+ * у темній (u_light = 0.0) і світлій денній (u_light = 1.0) темах.
  */
 export const odesaMapGlsl = `
 uniform sampler2D u_landMap;
 uniform sampler2D u_ropeMap;
-uniform float u_mode;
+uniform float u_light;
 
 const float MAP_ASPECT = 1.777778;
 
@@ -50,12 +48,6 @@ vec3 applyRope(vec3 base, float mask, vec2 grad, vec3 ropeColor, vec2 q, vec2 ti
 	return mix(base * (1.0 - shadowAmt * halo), lit, body);
 }
 
-/* Пунктирна вишивка (для дрібної сітки вулиць у варіанті 3). */
-float stitchDash(vec2 q) {
-	float wave = sin(q.x * 0.44 + q.y * 0.34) * sin(q.x * 0.31 - q.y * 0.46);
-	return smoothstep(-0.18, 0.38, wave);
-}
-
 vec3 renderOdesaMap(vec2 q, vec2 tilt) {
 	vec2 uv = mapUv(q);
 	vec2 eps = vec2(0.0012, 0.0021);
@@ -71,53 +63,28 @@ vec3 renderOdesaMap(vec2 q, vec2 tilt) {
 	float isBuilding = smoothstep(0.90, 0.72, land.r) * isLand * (1.0 - isPark);
 	float contour = land.b * (1.0 - isLand);
 
-	// ── Варіант 1: Морська карта на трикотажі (золота середина) ──
-	if (u_mode < 1.5) {
-		vec3 seaCol = mix(vec3(0.115, 0.345, 0.605), vec3(0.195, 0.485, 0.745), contour * 1.15);
-		vec3 landCol = mix(vec3(0.132, 0.232, 0.388), vec3(0.088, 0.162, 0.285), isBuilding);
-		vec3 parkCol = vec3(0.125, 0.315, 0.295);
-		vec3 cloth = mix(seaCol, mix(landCol, parkCol, isPark), isLand);
+	// Палітра темної та світлої денної «Карти-трикотажу»
+	vec3 seaDeep = mix(vec3(0.115, 0.345, 0.605), vec3(0.450, 0.745, 0.865), u_light);
+	vec3 seaShallow = mix(vec3(0.195, 0.485, 0.745), vec3(0.655, 0.865, 0.935), u_light);
+	vec3 landBase = mix(vec3(0.132, 0.232, 0.388), vec3(0.895, 0.865, 0.790), u_light);
+	vec3 landBld = mix(vec3(0.088, 0.162, 0.285), vec3(0.795, 0.750, 0.655), u_light);
+	vec3 parkCol = mix(vec3(0.125, 0.315, 0.295), vec3(0.615, 0.795, 0.645), u_light);
 
-		vec4 st = stitch(isLand > 0.5 ? q * vec2(1.06, 1.06) : q);
-		vec3 col = shade(cloth, st, tilt);
-
-		float sec = rope.g * isLand;
-		col = applyRope(col, sec * 0.80, vec2(ropeX.g, ropeY.g), vec3(0.390, 0.535, 0.700), q, tilt, 0.76, 0.22);
-		col = applyRope(col, rope.r * isLand, vec2(ropeX.r, ropeY.r), vec3(0.790, 0.825, 0.845), q, tilt, 0.60, 0.32);
-		col = applyRope(col, rope.b, vec2(ropeX.b, ropeY.b), vec3(0.460, 0.815, 0.915), q, tilt, 0.50, 0.38);
-		return col;
-	}
-
-	// ── Варіант 2: В'язана карта з канатів (цілісний синій, краща читабельність) ──
-	if (u_mode < 2.5) {
-		vec3 seaCol = mix(vec3(0.145, 0.395, 0.690), vec3(0.225, 0.515, 0.790), contour * 0.95);
-		vec3 landCol = mix(vec3(0.126, 0.312, 0.585), vec3(0.092, 0.238, 0.468), isBuilding);
-		vec3 parkCol = vec3(0.118, 0.352, 0.535);
-		vec3 cloth = mix(seaCol, mix(landCol, parkCol, isPark), isLand);
-
-		vec2 embossTilt = tilt + vec2(ropeX.g, ropeY.g) * 1.15 * isLand;
-		vec4 st = stitch(isLand > 0.5 ? q + vec2(4.0, 2.0) : q);
-		vec3 col = shade(cloth, st, embossTilt);
-		col *= 1.0 - 0.14 * rope.g * isLand;
-
-		col = applyRope(col, rope.r * isLand * 0.92, vec2(ropeX.r, ropeY.r), vec3(0.480, 0.720, 0.895), q, tilt, 0.66, 0.22);
-		col = applyRope(col, rope.b, vec2(ropeX.b, ropeY.b), vec3(0.760, 0.865, 0.910), q, tilt, 0.48, 0.34);
-		return col;
-	}
-
-	// ── Варіант 3: Нічний бурштиновий гобелен із золотим шнуром ──
-	vec3 seaCol = mix(vec3(0.068, 0.215, 0.405), vec3(0.125, 0.340, 0.575), contour * 1.15);
-	vec3 landCol = mix(vec3(0.084, 0.142, 0.252), vec3(0.052, 0.095, 0.175), isBuilding);
-	vec3 parkCol = vec3(0.088, 0.225, 0.188);
+	vec3 seaCol = mix(seaDeep, seaShallow, contour * 1.15);
+	vec3 landCol = mix(landBase, landBld, isBuilding);
 	vec3 cloth = mix(seaCol, mix(landCol, parkCol, isPark), isLand);
 
-	vec4 st = stitch(q * vec2(1.04, 1.04));
+	vec4 st = stitch(isLand > 0.5 ? q * vec2(1.06, 1.06) : q);
 	vec3 col = shade(cloth, st, tilt);
 
-	float dashed = rope.g * isLand * (0.44 + 0.56 * stitchDash(q));
-	col = applyRope(col, dashed * 0.76, vec2(ropeX.g, ropeY.g), vec3(0.355, 0.468, 0.625), q, tilt, 0.82, 0.20);
-	col = applyRope(col, rope.r * isLand, vec2(ropeX.r, ropeY.r), vec3(0.865, 0.665, 0.265), q, tilt, 0.56, 0.40);
-	col = applyRope(col, rope.b, vec2(ropeX.b, ropeY.b), vec3(0.680, 0.855, 0.910), q, tilt, 0.48, 0.44);
+	vec3 secRope = mix(vec3(0.390, 0.535, 0.700), vec3(0.640, 0.595, 0.505), u_light);
+	vec3 mainRope = mix(vec3(0.790, 0.825, 0.845), vec3(0.955, 0.935, 0.885), u_light);
+	vec3 coastRope = mix(vec3(0.460, 0.815, 0.915), vec3(0.240, 0.615, 0.790), u_light);
+	float shScale = mix(1.0, 0.65, u_light);
+
+	col = applyRope(col, rope.g * isLand * 0.80, vec2(ropeX.g, ropeY.g), secRope, q, tilt, 0.76, 0.22 * shScale);
+	col = applyRope(col, rope.r * isLand, vec2(ropeX.r, ropeY.r), mainRope, q, tilt, 0.60, 0.32 * shScale);
+	col = applyRope(col, rope.b, vec2(ropeX.b, ropeY.b), coastRope, q, tilt, 0.50, 0.38 * shScale);
 	return col;
 }
 `;

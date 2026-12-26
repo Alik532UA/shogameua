@@ -165,27 +165,27 @@ void main() {
 
 	if (abs(above) < CW * 0.5) {
 		vec4 s = stitch(vec2(above + CW * 0.5, q.x));
-		vec3 foamCol = u_mode > 2.5 ? vec3(0.560, 0.720, 0.800) : FOAM;
+		vec3 foamCol = mix(FOAM, vec3(0.340, 0.720, 0.865), u_light);
 		color = shade(foamCol, vec4(s.x, s.z, s.y, s.w), tilt);
 	} else if (abs(below) < CW * 0.55) {
 		vec4 s = stitch(vec2(below + CW * 0.55, q.x + 7.0));
-		vec3 navyCol = u_mode > 2.5 ? vec3(0.055, 0.125, 0.255) : NAVY;
+		vec3 navyCol = mix(NAVY, vec3(0.180, 0.425, 0.665), u_light);
 		color = shade(navyCol, vec4(s.x, s.z, s.y, s.w), tilt);
 	} else {
-		if (u_mode < 0.5 || above <= 0.0) {
-			vec3 baseCol = above > 0.0 ? SEA : (u_mode > 2.5 ? vec3(0.045, 0.130, 0.270) : DEEP);
-			color = shade(baseCol, stitch(q), tilt);
+		if (above <= 0.0) {
+			vec3 footerCol = mix(DEEP, vec3(0.335, 0.640, 0.805), u_light);
+			color = shade(footerCol, stitch(q), tilt);
 		} else {
 			color = renderOdesaMap(q, tilt);
 		}
 		/* Тінь від шнурів на тканині. */
-		color *= 1.0 - 0.35 * exp(-abs(below + CW * 0.9) / 6.0);
+		color *= 1.0 - mix(0.35, 0.22, u_light) * exp(-abs(below + CW * 0.9) / 6.0);
 	}
 
-	/* Трохи темніше за вмістом і по краях, щоб текст читався. */
+	/* Трохи темніше за вмістом і по краях у темній темі, або м'якіше у світлій. */
 	vec2 c = (px - u_res * vec2(0.5, 0.52)) / (u_res * vec2(0.40, 0.34));
-	color *= 1.0 - 0.16 * exp(-dot(c, c));
-	color *= 1.0 - 0.22 * smoothstep(0.55, 1.05, length((px - u_res * 0.5) / u_res) * 1.5);
+	color *= 1.0 - mix(0.16, 0.04, u_light) * exp(-dot(c, c));
+	color *= 1.0 - mix(0.22, 0.09, u_light) * smoothstep(0.55, 1.05, length((px - u_res * 0.5) / u_res) * 1.5);
 	color *= 1.0 + 0.08 * exp(-away * away / (HOVER * HOVER * 2.25)) * u_hover;
 	/* Світло по формі вм'ятини: ближня до лампи стінка в тіні, дальня освітлена. */
 	float lambert = dot(normalize(vec3(dentTilt, 1.0)), normalize(LIGHT)) / normalize(LIGHT).z;

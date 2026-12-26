@@ -5,8 +5,7 @@
 	import '@fontsource-variable/nunito';
 	import '../app.css';
 	import { dictionary, languageOf } from '#lib/i18n/index.ts';
-	import type { KnitMode } from '#lib/knit/startKnit.ts';
-	import BgDebugSwitcher from '#lib/components/BgDebugSwitcher.svelte';
+	import type { KnitTheme } from '#lib/knit/startKnit.ts';
 	import KnitBackground from '#lib/components/KnitBackground.svelte';
 	import ThreadCursor from '#lib/components/ThreadCursor.svelte';
 	import Tabs from '#lib/components/Tabs.svelte';
@@ -14,13 +13,17 @@
 
 	let { children }: { children?: Snippet } = $props();
 	const t = $derived(dictionary(languageOf(page.params.lang)));
-	let bgMode = $state<KnitMode>(1);
+	// За замовчуванням темна; на клієнті підхоплюємо світлу, якщо її явно вибрано у браузері.
+	let theme = $state<KnitTheme>('dark');
 
 	onMount(() => {
-		const raw = new URLSearchParams(window.location.search).get('bg');
-		if (raw === '0' || raw === '1' || raw === '2' || raw === '3') {
-			bgMode = Number(raw) as KnitMode;
+		if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+			theme = 'light';
 		}
+	});
+
+	$effect(() => {
+		document.documentElement.dataset.theme = theme;
 	});
 
 	// Перемикання мови в браузері не перезавантажує документ, тож lang ставимо самі.
@@ -29,8 +32,7 @@
 	});
 </script>
 
-<KnitBackground mode={bgMode} />
-<BgDebugSwitcher mode={bgMode} onSelect={(next) => (bgMode = next)} labels={t.bgDebug} />
+<KnitBackground {theme} />
 <div
 	class="shell"
 	style="--needle: url({asset('svg/cursor/needle.svg')}); --hook: url({asset(
@@ -40,7 +42,7 @@
 	)})"
 >
 	<a class="skip-link patch gold" href="#main-content" data-testid="skip-link">{t.skipToContent}</a>
-	<Tabs />
+	<Tabs {theme} onToggleTheme={() => (theme = theme === 'dark' ? 'light' : 'dark')} />
 	<main id="main-content" tabindex="-1">
 		{@render children?.()}
 	</main>
