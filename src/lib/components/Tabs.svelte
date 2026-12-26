@@ -8,7 +8,7 @@
 	import IconPhoto from '@tabler/icons-svelte/icons/photo';
 	import IconRoute from '@tabler/icons-svelte/icons/route';
 	import IconSun from '@tabler/icons-svelte/icons/sun';
-	import { pages } from '#lib/config/pages.ts';
+	import { pages, visiblePages } from '#lib/config/pages.ts';
 	import type { KnitTheme } from '#lib/knit/startKnit.ts';
 	import { dictionary, langParam, languageOf } from '#lib/i18n/index.ts';
 
@@ -35,7 +35,7 @@
 
 <header class="tabs">
 	<nav>
-		{#each pages as item (item.id)}
+		{#each visiblePages as item (item.id)}
 			{@const Icon = icons[item.id]}
 			<a
 				class="tab patch"
