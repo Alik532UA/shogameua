@@ -1,6 +1,7 @@
 /**
  * Пункти планів за станом, у порядку показу.
  * Ті самі ідентифікатори, порядок і значки має гра (RoadmapCatalog.gd): міняти разом.
+ * Виняток: пункт `web` є лише в грі.
  */
 export const plans = {
 	done: [
@@ -16,7 +17,6 @@ export const plans = {
 		'karting',
 		'online',
 		'controls',
-		'web',
 		'site'
 	],
 	doing: ['rules', 'speed', 'videos'],

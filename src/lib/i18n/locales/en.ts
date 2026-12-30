@@ -17,7 +17,9 @@ export const en: Dictionary = {
 	switchLanguage: { label: 'UA', aria: 'Переключити на українську' },
 	soon: 'soon',
 	home: {
-		play: 'Play'
+		steam: 'Coming to Steam',
+		wishlist: 'Add to wishlist',
+		news: 'Follow the news'
 	},
 	shots: {
 		title: 'Screenshots',
@@ -80,9 +82,8 @@ export const en: Dictionary = {
 			karting: 'Underground karting',
 			online: 'Online walks with friends',
 			controls: 'Touch controls and gamepad',
-			web: 'Web version on itch.io',
 			site: 'Game website and social pages',
-			speed: 'Performance in the browser',
+			speed: 'Game performance',
 			videos: 'Videos and posts on social media',
 			story: 'A storyline',
 			districts: 'New Odesa districts',

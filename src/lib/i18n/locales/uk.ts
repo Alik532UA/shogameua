@@ -9,7 +9,9 @@ export const uk = {
 	switchLanguage: { label: 'EN', aria: 'Switch to English' },
 	soon: 'скоро',
 	home: {
-		play: 'Грати'
+		steam: 'Скоро в Steam',
+		wishlist: 'Додати в бажане',
+		news: 'Стежити за новинами'
 	},
 	shots: {
 		title: 'Кадри з гри',
@@ -72,9 +74,8 @@ export const uk = {
 			karting: 'Підземний картинг',
 			online: 'Прогулянки з друзями онлайн',
 			controls: 'Сенсорне керування й геймпад',
-			web: 'Веб-версія на itch.io',
 			site: 'Сайт гри й сторінки в соцмережах',
-			speed: 'Швидкість у браузері',
+			speed: 'Швидкість гри',
 			videos: 'Відео та дописи в соцмережах',
 			story: 'Сюжет',
 			districts: 'Нові райони Одеси',

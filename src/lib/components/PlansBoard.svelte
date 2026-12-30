@@ -22,7 +22,6 @@
 	import IconTrafficLights from '@tabler/icons-svelte/icons/traffic-lights';
 	import IconTrophy from '@tabler/icons-svelte/icons/trophy';
 	import IconUsersGroup from '@tabler/icons-svelte/icons/users-group';
-	import IconWorld from '@tabler/icons-svelte/icons/world';
 	import IconWorldWww from '@tabler/icons-svelte/icons/world-www';
 	import { plans, planStatuses, type PlanId, type PlanStatus } from '#lib/config/plans.ts';
 	import type { Dictionary } from '#lib/i18n/index.ts';
@@ -49,7 +48,6 @@
 		karting: IconSteeringWheel,
 		online: IconUsersGroup,
 		controls: IconDeviceMobile,
-		web: IconWorld,
 		site: IconWorldWww,
 		speed: IconGauge,
 		videos: IconSpeakerphone,

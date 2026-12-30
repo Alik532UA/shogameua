@@ -1,10 +1,14 @@
+const telegram = 'https://t.me/shogameua';
+
 /**
  * Усі зовнішні посилання сайту, одним місцем.
  * Порожній рядок означає «ще не створено»: кнопка показується неактивною з позначкою «скоро».
  */
 export const links = {
-	/** Сторінка гри на itch.io. */
-	play: 'https://shogameua.itch.io/sho',
+	/** Сторінка гри в Steam. Доки порожньо, головна кнопка веде на `news`. */
+	steam: '',
+	/** Де стежити за новинами гри. */
+	news: telegram,
 	/** Банка monobank: у ній можна налаштувати і разовий, і регулярний внесок. */
 	jar: 'https://send.monobank.ua/jar/AfVcLzvoN3',
 	/** «База» monobank: щомісячна підписка. */
@@ -28,7 +32,7 @@ export const socials: { id: SocialId; label: string; url: string }[] = [
 	{ id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@shogameua' },
 	{ id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/shogameua/' },
 	{ id: 'threads', label: 'Threads', url: 'https://www.threads.com/@shogameua' },
-	{ id: 'telegram', label: 'Telegram', url: 'https://t.me/shogameua' },
+	{ id: 'telegram', label: 'Telegram', url: telegram },
 	{
 		id: 'facebook',
 		label: 'Facebook',
